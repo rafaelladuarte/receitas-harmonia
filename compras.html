@@ -109,16 +109,18 @@
             ['Mercearia', ['leite de coco', 'oleo', 'azeite', 'molho', 'caldo', 'extrato', 'farinha', 'massa', 'macarrao', 'conserva', 'atum']],
             ['Carnes, aves e peixes', ['frango', 'galinha', 'carne', 'patinho', 'bife', 'file', 'mignon', 'peixe', 'tilapia', 'salmao', 'camarao', 'porco', 'lombo', 'pernil', 'bisteca', 'costel', 'linguica', 'presunto', 'bacon', 'figado', 'peito de peru']],
             ['Ovos e laticínios', ['ovo', 'gema', 'leite', 'queijo', 'mussarela', 'mucarela', 'parmesao', 'ricota', 'cottage', 'iogurte', 'requeijao', 'manteiga', 'margarina', 'catupiry', 'creme azedo', 'whey']],
-            ['Temperos', ['sal', 'pimenta do reino', 'colorau', 'curry', 'acafrao', 'noz moscada', 'canela', 'oregano', 'ervas', 'alecrim', 'cominho', 'louro']]
+            ['Temperos', ['sal', 'pimenta do reino', 'colorau', 'curry', 'acafrao', 'noz moscada', 'canela', 'oregano', 'ervas', 'alecrim', 'cominho', 'louro', 'cravo']]
         ];
 
         function groupOf(name) {
             const p = ' ' + plain(name) + ' ';
             for (const [group, words] of RULES) {
-                if (words.some(w => p.includes(' ' + w))) return group;
+                // Palavras curtas ("sal", "ovo", "atum") só valem inteiras (ou no plural), para "sal" não pegar "salsinha";
+                // as longas valem como começo de palavra ("costel" pega "costela" e "costelinha").
+                if (words.some(w => w.length < 5 ? p.includes(' ' + w + ' ') || p.includes(' ' + w + 's ') : p.includes(' ' + w))) return group;
             }
             if (App.ingredientFood(name)) return 'Hortifrúti';
-            if (/\b(limao|laranja|cebola|alho|salsinha|cebolinha|coentro|manjericao|tomate|folhas|legumes)\b/.test(p)) return 'Hortifrúti';
+            if (/\b(limao|laranja|cebola|alho|salsinha|cebolinha|cheiro verde|salsao|coentro|manjericao|tomate|folhas|legumes)\b/.test(p)) return 'Hortifrúti';
             return 'Mercearia';
         }
 

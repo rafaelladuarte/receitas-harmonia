@@ -3961,5 +3961,69 @@
             "Textura macia"
         ],
         "image": "creme-de-abobora-com-peixe.jpg"
+    },
+    {
+        "nome": "Caldinho de Feijão",
+        "verificado": false,
+        "porção": 8,
+        "ingredientes": {
+            "Feijão Cozido": "2 xícaras",
+            "Água": "2 xícaras",
+            "Cebola": "1 unidade média",
+            "Cheiro-verde": "1/2 xícara",
+            "Bacon": "1 xícara picado",
+            "Alho": "2 dentes picados",
+            "Pimenta-do-reino": "a gosto",
+            "Sal": "a gosto",
+            "Salsinha picada": "a gosto, para decorar"
+        },
+        "receita": [
+            "Bata no liquidificador o feijão cozido, a água, a cebola e o cheiro-verde até ficar homogêneo. Reserve.",
+            "Em uma panela, refogue o bacon e o alho e despeje a mistura de feijão.",
+            "Deixe apurar por cerca de 10 minutos em fogo médio.",
+            "Tempere com a pimenta e o sal e salpique a salsinha picada."
+        ],
+        "categorias": [
+            "Lanches"
+        ],
+        "tags": [
+            "Rico em fibras"
+        ],
+        "image": "caldinho-de-feijao.jpg"
+    },
+    {
+        "nome": "Caldo de Frango Caseiro",
+        "verificado": false,
+        "porção": 12,
+        "ingredientes": {
+            "Frango Inteiro": "1 unidade (cerca de 2 kg)",
+            "Cenoura": "1 unidade",
+            "Salsão": "1 talo",
+            "Cebola": "1 unidade",
+            "Água": "4 litros",
+            "Louro": "1 folha",
+            "Salsinha": "1 talo com folhas",
+            "Alho-poró": "1 folha",
+            "Pimenta-do-reino em grãos": "4 grãos",
+            "Cravo-da-índia": "3 unidades"
+        },
+        "receita": [
+            "Lave e descasque a cenoura e corte em 4 pedaços. Separe uma folha do salsão e corte o talo em 4. Descasque a cebola e corte em quartos.",
+            "Amarre com barbante a folha de salsão, a folha de alho-poró, o louro e o talo de salsinha, formando um buquê de ervas. Reserve.",
+            "Retire os miúdos do frango. Corte as duas metades do peito rente ao osso e reserve.",
+            "Num caldeirão, coloque o frango, os peitos, a cenoura, o salsão e a cebola. Cubra com a água.",
+            "Leve ao fogo médio até começar a ferver. Abaixe o fogo e cozinhe sem tampa por 20 minutos. Retire os peitos, separe a carne da pele, devolva a pele à panela e guarde a carne na geladeira para outra receita.",
+            "Cozinhe em fogo baixo por mais 1h40, sem deixar ferver forte (o caldo fica turvo e perde sabor). Retire a espuma da superfície de vez em quando.",
+            "Junte o buquê de ervas, a pimenta e o cravo e cozinhe por mais 2 horas, olhando a cada meia hora.",
+            "Desligue o fogo, descarte o frango e coe o caldo numa peneira. Use em sopas, cremes e risotos. Dura 5 dias na geladeira ou 3 meses no congelador."
+        ],
+        "categorias": [
+            "Lanches"
+        ],
+        "tags": [
+            "Leve",
+            "Textura macia"
+        ],
+        "image": "caldo-de-frango.webp"
     }
 ]
