@@ -41,16 +41,18 @@
 
             <div id="loading" class="py-5 text-secondary">Carregando o calendário...</div>
 
-            <section id="season-view" class="d-none" aria-live="polite">
-                <div class="results-bar">
-                    <span id="season-title"></span>
-                    <span class="legend">
-                        <span class="swatch swatch-high"></span> alta oferta
-                        <span class="swatch swatch-mid"></span> oferta média
-                    </span>
+            <section id="season-view" class="d-none">
+                <div class="results-bar season-bar">
+                    <span id="season-title" aria-live="polite"></span>
+                    <ul class="legend" aria-label="Legenda">
+                        <li><span class="swatch swatch-high" aria-hidden="true"></span>alta oferta</li>
+                        <li><span class="swatch swatch-mid" aria-hidden="true"></span>oferta média</li>
+                        <li><span class="legend-n" aria-hidden="true">3</span>receitas que usam</li>
+                        <li><span class="legend-none" aria-hidden="true"></span>sem receita no site</li>
+                    </ul>
                 </div>
                 <div id="food-groups"></div>
-                <div id="food-recipes" class="food-recipes d-none"></div>
+                <div id="food-recipes" class="food-recipes d-none" aria-live="polite"></div>
             </section>
 
             <section id="matrix-view" class="d-none">
@@ -108,19 +110,30 @@
                         <div class="chips">
                             ${list.map(f => {
                                 const n = recipesFor(f).length;
-                                return `<button type="button" class="food ${f.meses[month] === 2 ? 'food-high' : 'food-mid'}"
+                                const level = f.meses[month] === 2 ? 'food-high' : 'food-mid';
+                                // Sem receita: não é botão, porque tocar não levaria a nada.
+                                if (!n) return `<span class="food ${level} food-none"
+                                            aria-label="${esc(f.nome)}, oferta ${LEVEL_LABEL[f.meses[month]]}, sem receita no site">${esc(f.nome)}</span>`;
+                                return `<button type="button" class="food ${level}"
                                             data-food="${esc(f.nome)}" aria-pressed="${selectedFood === f.nome}"
-                                            aria-label="${esc(f.nome)}, oferta ${LEVEL_LABEL[f.meses[month]]}, ${n} receitas">
-                                            ${esc(f.nome)}${n ? `<span class="food-n">${n}</span>` : ''}
+                                            aria-label="${esc(f.nome)}, oferta ${LEVEL_LABEL[f.meses[month]]}, ${n} ${n === 1 ? 'receita' : 'receitas'}">
+                                            ${esc(f.nome)}<span class="food-n">${n}</span>
                                         </button>`;
                             }).join('')}
                         </div>
                     </div>`;
             }).join('');
-            document.querySelectorAll('.food').forEach(b => b.addEventListener('click', () => {
+            document.querySelectorAll('button.food').forEach(b => b.addEventListener('click', () => {
                 selectedFood = selectedFood === b.dataset.food ? null : b.dataset.food;
                 renderSeason();
                 renderFoodRecipes();
+                document.querySelector(`button.food[data-food="${CSS.escape(b.dataset.food)}"]`)?.focus({ preventScroll: true });
+                // A lista aparece abaixo de todos os alimentos: rola até ela para que fique à vista.
+                if (selectedFood) {
+                    const panel = document.getElementById('food-recipes');
+                    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    panel.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'nearest' });
+                }
             }));
         }
 
