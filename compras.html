@@ -210,11 +210,19 @@
         let recipes = [];
         let items = [];
 
+        const readJSON = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
+
+        // O que está na tela do cardápio: os dias ligados ou, no modo "Refeição única", só ela.
         function loadMenu() {
-            try {
-                const saved = JSON.parse(localStorage.getItem(MENU_KEY));
-                return Array.isArray(saved) ? saved : null;
-            } catch (e) { return null; }
+            const week = readJSON(MENU_KEY);
+            if (!Array.isArray(week)) return null;
+            const view = readJSON('menu-semanal-dias');
+            if (view?.single) {
+                const single = readJSON('menu-semanal-unica');
+                return single && typeof single === 'object' ? [single] : null;
+            }
+            const days = Array.isArray(view?.days) ? view.days : [0, 1, 2, 3, 4, 5, 6];
+            return week.filter((_, d) => days.includes(d));
         }
 
         function loadState() {

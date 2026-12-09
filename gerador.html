@@ -34,6 +34,11 @@
             <h1 class="page-title">Cardápio da semana</h1>
 
             <div class="filter-group meal-picker">
+                <span class="filter-label" id="lbl-days">Dias</span>
+                <div class="chips" role="group" aria-labelledby="lbl-days" id="day-chips"></div>
+            </div>
+
+            <div class="filter-group meal-picker">
                 <span class="filter-label" id="lbl-meals">Refeições</span>
                 <div class="chips" role="group" aria-labelledby="lbl-meals" id="meal-chips"></div>
             </div>
@@ -53,13 +58,14 @@
                         <option value="__estacao">Da estação</option>
                     </select>
                 </div>
-                <button class="btn-solid" type="button" onclick="regenerateAll()">Gerar nova semana</button>
+                <button class="btn-solid" type="button" id="regen-btn" onclick="regenerateAll()">Gerar nova semana</button>
             </div>
 
             <p class="hint">
-                Escolha as refeições do dia. O almoço tem prato principal, guarnição e salada; o jantar é um prato
+                Escolha os dias da semana, ou "Refeição única" para montar só uma vez as refeições escolhidas, sem dia
+                da semana. O almoço tem prato principal, guarnição e salada; o jantar é um prato
                 principal leve. Troque um item com "Trocar" ou mantenha-o com "Fixar". Itens fixados permanecem quando
-                você gera uma nova semana, e nenhuma receita se repete. A preferência vale a partir da próxima geração
+                você gera um novo cardápio, e nenhuma receita se repete. A preferência vale a partir da próxima geração
                 ou troca.
             </p>
 
@@ -81,6 +87,10 @@
         const PREF_KEY = 'menu-semanal-tag';
         const MEALS_KEY = 'menu-semanal-refeicoes';
         const DAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+        const DAY_SHORT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+        const SINGLE_KEY = 'menu-semanal-unica';
+        const DAYS_KEY = 'menu-semanal-dias';
+        const SINGLE = DAYS.length; // índice da refeição única em menu[]
 
         const hasCat = cat => r => (r.categorias || []).includes(cat);
         const hasTag = (...tags) => r => tags.some(t => (r.tags || []).includes(t));
@@ -102,15 +112,46 @@
         const ALL_SLOTS = MEALS.flatMap(m => m.slots);
 
         let recipes = [];
-        let menu = [];          // [{main:{nome,locked}, side:{...}, ...}] x 7
+        let menu = [];          // [{main:{nome,locked}, side:{...}, ...}] x 7 dias + 1 refeição única (índice SINGLE)
+        let view = { single: false, days: [0, 1, 2, 3, 4, 5, 6] }; // dias ligados ou refeição única
         let meals = ['almoco']; // refeições ligadas
 
         const activeMeals = () => MEALS.filter(m => meals.includes(m.key));
         const activeSlots = () => activeMeals().flatMap(m => m.slots);
 
         function save() {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menu)); } catch (e) { /* storage indisponível */ }
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(menu.slice(0, DAYS.length)));
+                localStorage.setItem(SINGLE_KEY, JSON.stringify(menu[SINGLE] || {}));
+            } catch (e) { /* storage indisponível */ }
         }
+
+        function loadSingle() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(SINGLE_KEY));
+                if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
+            } catch (e) { /* ignora */ }
+            return {};
+        }
+
+        function loadView() {
+            try {
+                const v = JSON.parse(localStorage.getItem(DAYS_KEY));
+                if (v && Array.isArray(v.days)) {
+                    const days = v.days.filter(d => Number.isInteger(d) && d >= 0 && d < DAYS.length);
+                    return { single: !!v.single, days: days.length ? days : [0, 1, 2, 3, 4, 5, 6] };
+                }
+            } catch (e) { /* ignora */ }
+            return { single: false, days: [0, 1, 2, 3, 4, 5, 6] };
+        }
+
+        function saveView() {
+            try { localStorage.setItem(DAYS_KEY, JSON.stringify(view)); } catch (e) { /* ignora */ }
+        }
+
+        // Colunas mostradas: os dias ligados, em ordem, ou só a refeição única.
+        const activeIdx = () => view.single ? [SINGLE] : [...view.days].sort((a, b) => a - b);
+        const columnLabel = d => d === SINGLE ? 'Refeição única' : DAYS[d];
 
         function load() {
             try {
@@ -135,7 +176,7 @@
         const findRecipe = nome => recipes.find(r => r.nome === nome);
 
         function usedNames() {
-            return new Set(menu.flatMap(day => ALL_SLOTS.map(s => day[s.key]?.nome)).filter(Boolean));
+            return new Set(activeIdx().flatMap(d => ALL_SLOTS.map(s => menu[d][s.key]?.nome)).filter(Boolean));
         }
 
         // Sorteia uma receita para a vaga evitando as já usadas na semana.
@@ -164,7 +205,7 @@
         function fillEmpty() {
             const used = usedNames();
             // Ordem aleatória dos dias evita que os primeiros dias fiquem sempre com as melhores opções.
-            App.shuffle([...menu.keys()]).forEach(d => {
+            App.shuffle(activeIdx()).forEach(d => {
                 activeSlots().forEach(s => {
                     if (menu[d][s.key]) return;
                     const r = pick(s, used);
@@ -175,13 +216,13 @@
 
         function regenerateAll() {
             // Mantém apenas itens fixados e válidos das refeições ligadas; o resto é sorteado de novo.
-            menu = DAYS.map((_, d) => {
+            activeIdx().forEach(d => {
                 const day = {};
                 activeSlots().forEach(s => {
                     const cur = menu[d]?.[s.key];
                     if (cur?.locked && findRecipe(cur.nome)) day[s.key] = cur;
                 });
-                return day;
+                menu[d] = day;
             });
             fillEmpty();
             save();
@@ -199,6 +240,46 @@
             save();
             renderMealChips();
             render();
+        }
+
+        function toggleDay(d) {
+            if (view.single) {
+                view = { single: false, days: view.days };
+                if (!view.days.includes(d)) view.days.push(d);
+            } else if (view.days.includes(d)) {
+                if (view.days.length === 1) return; // pelo menos um dia
+                view.days = view.days.filter(x => x !== d);
+                menu[d] = {}; // dia desligado sai do cardápio e da lista de compras
+            } else {
+                view.days.push(d);
+            }
+            fillEmpty();
+            saveView();
+            save();
+            renderDayChips();
+            render();
+        }
+
+        function toggleSingle() {
+            view.single = !view.single;
+            fillEmpty();
+            saveView();
+            save();
+            renderDayChips();
+            render();
+        }
+
+        function renderDayChips() {
+            const box = document.getElementById('day-chips');
+            const dayBtns = DAY_SHORT.map((short, d) => {
+                const on = !view.single && view.days.includes(d);
+                return `<button type="button" class="chip" data-day-chip="${d}" aria-pressed="${on}" aria-label="${DAYS[d]}">${short}</button>`;
+            }).join('');
+            box.innerHTML = dayBtns + `<span class="chip-sep" aria-hidden="true"></span>
+                <button type="button" class="chip" id="single-chip" aria-pressed="${view.single}">Refeição única</button>`;
+            box.querySelectorAll('[data-day-chip]').forEach(btn => btn.addEventListener('click', () => toggleDay(+btn.dataset.dayChip)));
+            document.getElementById('single-chip').addEventListener('click', toggleSingle);
+            document.getElementById('regen-btn').textContent = view.single ? 'Gerar nova refeição' : 'Gerar nova semana';
         }
 
         function swap(d, key) {
@@ -220,7 +301,7 @@
         }
 
         function unlockAll() {
-            menu.forEach(day => ALL_SLOTS.forEach(s => { if (day[s.key]) day[s.key].locked = false; }));
+            activeIdx().forEach(d => ALL_SLOTS.forEach(s => { if (menu[d][s.key]) menu[d][s.key].locked = false; }));
             save();
             render();
         }
@@ -239,9 +320,10 @@
         function render() {
             const grid = document.getElementById('menu-grid');
             const several = activeMeals().length > 1;
-            grid.innerHTML = DAYS.map((dayName, d) => `
-                <section class="day" aria-label="${dayName}">
-                    <h2>${dayName}</h2>
+            grid.classList.toggle('single', view.single);
+            grid.innerHTML = activeIdx().map(d => `
+                <section class="day" aria-label="${columnLabel(d)}">
+                    <h2>${columnLabel(d)}</h2>
                     ${activeMeals().map(m => `
                         ${several ? `<h3 class="meal-label">${esc(m.label)}</h3>` : ''}
                         ${m.slots.map(s => slotHTML(d, s, m)).join('')}`).join('')}
@@ -290,14 +372,19 @@
                     try { localStorage.setItem(PREF_KEY, prefEl.value); } catch (e) { /* ignora */ }
                 });
                 meals = loadMeals();
+                view = loadView();
                 renderMealChips();
+                renderDayChips();
                 const saved = load();
-                menu = saved || DAYS.map(() => ({}));
-                // Tira receitas removidas do JSON e vagas de refeições desligadas; preenche o que faltar.
+                menu = [...(saved || DAYS.map(() => ({}))), loadSingle()];
+                // Tira receitas removidas do JSON, vagas de refeições desligadas e dias desligados; preenche o que faltar.
                 const active = new Set(activeSlots().map(s => s.key));
-                menu.forEach(day => Object.keys(day).forEach(k => {
-                    if (!active.has(k) || !findRecipe(day[k]?.nome)) delete day[k];
-                }));
+                menu.forEach((day, d) => {
+                    if (d < DAYS.length && !view.days.includes(d)) { menu[d] = {}; return; }
+                    Object.keys(day).forEach(k => {
+                        if (!active.has(k) || !findRecipe(day[k]?.nome)) delete day[k];
+                    });
+                });
                 fillEmpty();
                 save();
                 render();
