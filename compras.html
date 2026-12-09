@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de compras - Receitas em Harmonia</title>
+    <link rel="icon" href="imagens/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="imagens/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="imagens/apple-touch-icon.png">
+    <meta name="theme-color" content="#2B311B">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="inner">
+            <a class="brand" href="index.html">Receitas em Harmonia</a>
+            <nav class="site-nav" aria-label="Principal">
+                <a href="index.html">Receitas</a>
+                <a href="gerador.html">Cardápio<span class="nav-long"> da semana</span></a>
+                <a href="compras.html" aria-current="page">Compras</a>
+                <a href="estacoes.html">Estações</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="wrap">
+        <main>
+            <h1 class="page-title">Lista de compras</h1>
+
+            <p class="hint">
+                Ingredientes de todas as receitas do <a href="gerador.html">cardápio da semana</a>, somados quando a
+                unidade é a mesma. Marque o que já tem em casa ou já colocou no carrinho.
+            </p>
+
+            <div id="loading" class="py-5 text-secondary">Montando a lista...</div>
+
+            <div id="empty" class="empty-state d-none">
+                <p>Você ainda não montou um cardápio da semana.</p>
+                <a class="btn-solid" href="gerador.html">Montar cardápio</a>
+            </div>
+
+            <div id="content" class="d-none">
+                <div class="toolbar shop-toolbar">
+                    <p class="shop-count" id="count" aria-live="polite"></p>
+                    <div class="shop-buttons">
+                        <button class="btn-line" type="button" id="copy-btn">Copiar lista</button>
+                        <button class="btn-line" type="button" onclick="window.print()">Imprimir</button>
+                    </div>
+                </div>
+
+                <form class="shop-add" id="add-form">
+                    <label class="visually-hidden" for="add-input">Adicionar item</label>
+                    <input class="search-input" id="add-input" type="text" placeholder="Adicionar item (ex.: papel-toalha)" autocomplete="off">
+                    <button class="btn-solid" type="submit">Adicionar</button>
+                </form>
+
+                <div id="list" class="shop-groups"></div>
+
+                <div class="mt-4 shop-footer">
+                    <button class="btn-text" type="button" id="uncheck-btn">Desmarcar tudo</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        const { esc } = App;
+        const MENU_KEY = 'menu-semanal-v1';
+        const LIST_KEY = 'lista-compras-v1';
+        const SLOT_KEYS = ['main', 'side', 'salad'];
+
+        const GROUPS = ['Hortifrúti', 'Carnes, aves e peixes', 'Ovos e laticínios', 'Mercearia', 'Temperos', 'Outros itens'];
+
+        const plain = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+            .replace(/[-()]/g, ' ').replace(/\s+/g, ' ').trim();
+
+        // Itens que não se compram
+        const SKIP = ['agua', 'caldo do cozimento', 'tempero a gosto', 'temperos diversos'];
+
+        // Regras na ordem: a primeira que casar define o grupo.
+        const RULES = [
+            ['Mercearia', ['leite de coco', 'oleo', 'azeite', 'molho', 'caldo', 'extrato', 'farinha', 'massa', 'macarrao', 'conserva', 'atum']],
+            ['Carnes, aves e peixes', ['frango', 'galinha', 'carne', 'patinho', 'bife', 'file', 'mignon', 'peixe', 'tilapia', 'salmao', 'camarao', 'porco', 'lombo', 'pernil', 'bisteca', 'costel', 'linguica', 'presunto', 'bacon', 'figado', 'peito de peru']],
+            ['Ovos e laticínios', ['ovo', 'gema', 'leite', 'queijo', 'mussarela', 'mucarela', 'parmesao', 'ricota', 'cottage', 'iogurte', 'requeijao', 'manteiga', 'margarina', 'catupiry', 'creme azedo', 'whey']],
+            ['Temperos', ['sal', 'pimenta do reino', 'colorau', 'curry', 'acafrao', 'noz moscada', 'canela', 'oregano', 'ervas', 'alecrim', 'cominho', 'louro']]
+        ];
+
+        function groupOf(name) {
+            const p = ' ' + plain(name) + ' ';
+            for (const [group, words] of RULES) {
+                if (words.some(w => p.includes(' ' + w))) return group;
+            }
+            if (App.ingredientFood(name)) return 'Hortifrúti';
+            if (/\b(limao|laranja|cebola|alho|salsinha|cebolinha|coentro|manjericao|tomate|folhas|legumes)\b/.test(p)) return 'Hortifrúti';
+            return 'Mercearia';
+        }
+
+        // Chave para juntar o mesmo ingrediente escrito de jeitos diferentes ("Ovos" e "Ovo", "Salsinha picada" e "Salsinha").
+        const SYNONYMS = { 'batata inglesa': 'batata', 'carne bovina moida': 'carne moida', 'bife de contrafile': 'bife de contra file', 'mucarela': 'mussarela', 'queijo mussarela': 'mussarela' };
+
+        function keyOf(name) {
+            const k = plain(name)
+                .replace(/\b(picad[ao]s?|fresc[ao]s?|madur[ao]s?|grandes?|pequen[ao]s?)\b/g, '')
+                .split(' ').filter(Boolean)
+                .map(w => w.length > 3 && w.endsWith('s') && !w.endsWith('is') ? w.slice(0, -1) : w)
+                .join(' ');
+            return SYNONYMS[k] || k;
+        }
+
+        // === Quantidades ===
+        const UNITS = [
+            // [regex no início do texto, chave, singular, plural, fator]
+            [/^kg\b|^quilos?\b/, 'g', 'g', 'g', 1000],
+            [/^g\b|^gramas?\b/, 'g', 'g', 'g', 1],
+            [/^ml\b|^mililitros?\b/, 'ml', 'ml', 'ml', 1],
+            [/^l\b|^litros?\b/, 'ml', 'ml', 'ml', 1000],
+            [/^colher(es)? de sopa\b/, 'cs', 'colher de sopa', 'colheres de sopa', 1],
+            [/^colher(es)? de cha\b/, 'cc', 'colher de chá', 'colheres de chá', 1],
+            [/^colher(es)?\b/, 'col', 'colher', 'colheres', 1],
+            [/^x[ií]caras?( de cha)?\b/, 'xic', 'xícara', 'xícaras', 1],
+            [/^unidades?\b/, 'un', 'unidade', 'unidades', 1],
+            [/^dentes?\b/, 'dente', 'dente', 'dentes', 1],
+            [/^latas?\b/, 'lata', 'lata', 'latas', 1],
+            [/^fatias?\b/, 'fatia', 'fatia', 'fatias', 1],
+            [/^ma[cç]os?\b/, 'maco', 'maço', 'maços', 1],
+            [/^doses?\b|^scoops?\b/, 'dose', 'dose', 'doses', 1],
+            [/^caixinhas?\b/, 'cx', 'caixinha', 'caixinhas', 1],
+            [/^copos?\b/, 'copo', 'copo', 'copos', 1],
+            [/^folhas?\b/, 'folha', 'folha', 'folhas', 1],
+            [/^p[eé]s?\b/, 'pe', 'pé', 'pés', 1]
+        ];
+        const UNIT_LABEL = Object.fromEntries(UNITS.map(u => [u[1], [u[2], u[3]]]));
+
+        function parseQty(text) {
+            const t = plain(text).replace(/^de /, '');
+            const m = t.match(/^(\d+\s*\/\s*\d+|\d+(?:[.,]\d+)?)(\s*e meia)?\s*(?:de\s+)?(.*)$/);
+            if (!m) return null;
+            let n = m[1].includes('/') ? m[1].split('/').reduce((a, b) => +a / +b) : parseFloat(m[1].replace(',', '.'));
+            if (m[2]) n += 0.5;
+            const rest = m[3].trim();
+            if (!rest) return { n, unit: 'un' };
+            const u = UNITS.find(([re]) => re.test(rest));
+            if (u) return { n: n * u[4], unit: u[1] };
+            // "1 unidade picada", "2 médias": sem unidade conhecida, conta como unidade
+            if (/^(media|grande|pequena|picad|madura)/.test(rest)) return { n, unit: 'un' };
+            return null;
+        }
+
+        function fmtNumber(n) {
+            const whole = Math.floor(n + 1e-9), frac = n - whole;
+            const fracs = [[0.25, '1/4'], [0.5, '1/2'], [0.75, '3/4'], [1 / 3, '1/3'], [2 / 3, '2/3']];
+            const f = fracs.find(([v]) => Math.abs(v - frac) < 0.02);
+            if (frac < 0.02) return String(whole);
+            if (f) return whole ? `${whole} e ${f[1]}` : f[1];
+            return n.toFixed(1).replace('.', ',');
+        }
+
+        function fmtAmount(unit, n) {
+            if (unit === 'g' && n >= 1000) return `${fmtNumber(n / 1000)} kg`;
+            if (unit === 'ml' && n >= 1000) return `${fmtNumber(n / 1000)} L`;
+            if (unit === 'g' || unit === 'ml') return `${fmtNumber(n)} ${unit}`;
+            const [sing, plur] = UNIT_LABEL[unit];
+            return `${fmtNumber(n)} ${n > 1 ? plur : sing}`;
+        }
+
+        // Soma o que dá para somar; o resto ("a gosto", "suficiente") aparece só se não houver número.
+        function qtyText(qtys) {
+            const sums = new Map(), loose = new Set();
+            qtys.forEach(q => {
+                const p = parseQty(q);
+                if (p) sums.set(p.unit, (sums.get(p.unit) || 0) + p.n);
+                else if (q) loose.add(q.trim().toLowerCase());
+            });
+            const parts = [...sums].map(([u, n]) => fmtAmount(u, n));
+            if (parts.length) return parts.join(' + ');
+            return [...loose].join(', ');
+        }
+
+        // === Estado ===
+        let state = { sig: '', checked: [], extras: [] };
+        let items = [];
+
+        function loadMenu() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(MENU_KEY));
+                return Array.isArray(saved) ? saved : null;
+            } catch (e) { return null; }
+        }
+
+        function loadState() {
+            try {
+                const s = JSON.parse(localStorage.getItem(LIST_KEY));
+                if (s && Array.isArray(s.checked) && Array.isArray(s.extras)) state = s;
+            } catch (e) { /* ignora */ }
+        }
+
+        function saveState() {
+            try { localStorage.setItem(LIST_KEY, JSON.stringify(state)); } catch (e) { /* storage indisponível */ }
+        }
+
+        function buildItems(recipes, menu) {
+            const byName = new Map(recipes.map(r => [r.nome, r]));
+            // Uma receita repetida na semana entra uma vez por dia em que aparece.
+            const used = menu.flatMap(day => SLOT_KEYS.map(k => day?.[k]?.nome)).filter(n => byName.has(n)).map(n => byName.get(n));
+            const map = new Map();
+            used.forEach(r => {
+                Object.entries(r.ingredientes || {}).forEach(([name, qty]) => {
+                    const p = plain(name);
+                    if (SKIP.includes(p)) return;
+                    const key = keyOf(name);
+                    if (!map.has(key)) map.set(key, { key, nome: name, group: groupOf(name), qtys: [], recipes: new Set() });
+                    const it = map.get(key);
+                    if (name.length < it.nome.length) it.nome = name; // nome mais curto: "Salsinha" em vez de "Salsinha picada"
+                    it.qtys.push(String(qty ?? ''));
+                    it.recipes.add(r.nome);
+                });
+            });
+            return { list: [...map.values()], sig: used.map(r => r.nome).sort().join('|') };
+        }
+
+        function allItems() {
+            return [
+                ...items.map(it => ({ ...it, id: 'r:' + it.key, qty: qtyText(it.qtys) })),
+                ...state.extras.map((nome, i) => ({ id: 'x:' + plain(nome), nome, group: 'Outros itens', qty: '', recipes: new Set(), extraIndex: i }))
+            ];
+        }
+
+        function render() {
+            const checked = new Set(state.checked);
+            const all = allItems();
+            const html = GROUPS.map(g => {
+                const rows = all.filter(it => it.group === g)
+                    .sort((a, b) => (checked.has(a.id) - checked.has(b.id)) || a.nome.localeCompare(b.nome, 'pt-BR'));
+                if (!rows.length) return '';
+                return `
+                    <section class="shop-group" aria-label="${esc(g)}">
+                        <h2 class="section-label">${esc(g)}</h2>
+                        <ul class="shop-list">${rows.map(it => rowHTML(it, checked.has(it.id))).join('')}</ul>
+                    </section>`;
+            }).join('');
+            document.getElementById('list').innerHTML = html;
+
+            const left = all.filter(it => !checked.has(it.id)).length;
+            document.getElementById('count').textContent =
+                `${all.length} ${all.length === 1 ? 'item' : 'itens'} · faltam ${left}`;
+        }
+
+        function rowHTML(it, done) {
+            const names = [...it.recipes];
+            const from = names.length > 2 ? `${names.slice(0, 2).join(', ')} e mais ${names.length - 2}` : names.join(' e ');
+            const remove = it.extraIndex !== undefined
+                ? `<button type="button" class="shop-remove" data-remove="${it.extraIndex}" aria-label="Remover ${esc(it.nome)}">Remover</button>` : '';
+            return `
+                <li class="shop-item${done ? ' done' : ''}">
+                    <label>
+                        <input type="checkbox" data-id="${esc(it.id)}" ${done ? 'checked' : ''}>
+                        <span class="shop-text">
+                            <span class="shop-name">${esc(it.nome)}</span>
+                            ${from ? `<span class="shop-from" title="${esc(names.join(', '))}">${esc(from)}</span>` : ''}
+                        </span>
+                        ${it.qty ? `<span class="shop-qty">${esc(it.qty)}</span>` : ''}
+                    </label>
+                    ${remove}
+                </li>`;
+        }
+
+        function listAsText() {
+            const checked = new Set(state.checked);
+            const all = allItems().filter(it => !checked.has(it.id));
+            const lines = ['Lista de compras', ''];
+            GROUPS.forEach(g => {
+                const rows = all.filter(it => it.group === g).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+                if (!rows.length) return;
+                lines.push(g.toUpperCase());
+                rows.forEach(it => lines.push(`- ${it.nome}${it.qty ? ': ' + it.qty : ''}`));
+                lines.push('');
+            });
+            return lines.join('\n').trim();
+        }
+
+        async function copyList() {
+            const btn = document.getElementById('copy-btn');
+            try {
+                await navigator.clipboard.writeText(listAsText());
+                btn.textContent = 'Copiada';
+            } catch (e) {
+                btn.textContent = 'Não foi possível copiar';
+            }
+            setTimeout(() => { btn.textContent = 'Copiar lista'; }, 2000);
+        }
+
+        function bind() {
+            document.getElementById('list').addEventListener('change', e => {
+                const id = e.target.dataset.id;
+                if (!id) return;
+                const set = new Set(state.checked);
+                e.target.checked ? set.add(id) : set.delete(id);
+                state.checked = [...set];
+                saveState();
+                render();
+            });
+            document.getElementById('list').addEventListener('click', e => {
+                const i = e.target.dataset.remove;
+                if (i === undefined) return;
+                const nome = state.extras[+i];
+                state.extras.splice(+i, 1);
+                state.checked = state.checked.filter(id => id !== 'x:' + plain(nome));
+                saveState();
+                render();
+            });
+            document.getElementById('add-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const input = document.getElementById('add-input');
+                const nome = input.value.trim();
+                if (nome && !state.extras.some(x => plain(x) === plain(nome))) {
+                    state.extras.push(nome);
+                    saveState();
+                    render();
+                }
+                input.value = '';
+                input.focus();
+            });
+            document.getElementById('uncheck-btn').addEventListener('click', () => {
+                state.checked = [];
+                saveState();
+                render();
+            });
+            document.getElementById('copy-btn').addEventListener('click', copyList);
+        }
+
+        async function init() {
+            try {
+                const recipes = await App.loadRecipes();
+                try { await App.loadSeasonal(); } catch (e) { console.error('Sazonalidade indisponível', e); }
+                const menu = loadMenu();
+                document.getElementById('loading').classList.add('d-none');
+                if (!menu) {
+                    document.getElementById('empty').classList.remove('d-none');
+                    return;
+                }
+                loadState();
+                const built = buildItems(recipes, menu);
+                items = built.list;
+                // Cardápio mudou: as marcações antigas não valem mais (os itens avulsos ficam).
+                if (state.sig !== built.sig) {
+                    state.checked = state.checked.filter(id => id.startsWith('x:'));
+                    state.sig = built.sig;
+                    saveState();
+                }
+                bind();
+                render();
+                document.getElementById('content').classList.remove('d-none');
+            } catch (error) {
+                console.error(error);
+                document.getElementById('loading').textContent = 'Não foi possível carregar as receitas. Se abriu o arquivo direto do disco, use um servidor local (por exemplo, python3 -m http.server).';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+
+</html>

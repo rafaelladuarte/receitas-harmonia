@@ -161,5 +161,5 @@ const App = (() => {
         return recipeFoods(recipe).filter(f => !f.base && f.meses[month] >= minLevel);
     }
 
-    return { protein, MONTHS, loadSeasonal, recipeFoods, foodsInSeason, getSeasonal: () => seasonal, esc, photoHTML, loadRecipes, portions, showRecipeModal, shuffle };
+    return { protein, MONTHS, loadSeasonal, ingredientFood: foodForIngredient, recipeFoods, foodsInSeason, getSeasonal: () => seasonal, esc, photoHTML, loadRecipes, portions, showRecipeModal, shuffle };
 })();
