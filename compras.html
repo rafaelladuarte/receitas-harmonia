@@ -34,9 +34,15 @@
             <h1 class="page-title">Lista de compras</h1>
 
             <p class="hint">
-                Ingredientes de todas as receitas do <a href="gerador.html">cardápio da semana</a>, somados quando a
-                unidade é a mesma. Marque o que já tem em casa ou já colocou no carrinho.
+                Monte a lista a partir do <a href="gerador.html">cardápio da semana</a> ou escolha as receitas que
+                quiser. Os ingredientes são somados quando a unidade é a mesma. Marque o que já tem em casa ou já
+                colocou no carrinho.
             </p>
+
+            <div class="chips shop-source" role="group" aria-label="Origem da lista">
+                <button class="chip" type="button" data-source="menu" aria-pressed="true">Cardápio da semana</button>
+                <button class="chip" type="button" data-source="custom" aria-pressed="false">Lista montada</button>
+            </div>
 
             <div id="loading" class="py-5 text-secondary">Montando a lista...</div>
 
@@ -44,6 +50,21 @@
                 <p>Você ainda não montou um cardápio da semana.</p>
                 <a class="btn-solid" href="gerador.html">Montar cardápio</a>
             </div>
+
+            <section id="custom-panel" class="shop-picker d-none" aria-labelledby="picker-title">
+                <h2 class="section-label" id="picker-title">Receitas da lista</h2>
+                <div class="shop-search">
+                    <label class="visually-hidden" for="recipe-search">Buscar receita</label>
+                    <input class="search-input" id="recipe-search" type="search" placeholder="Buscar receita para adicionar" autocomplete="off">
+                    <ul class="shop-results" id="recipe-results"></ul>
+                </div>
+                <ul class="shop-picked" id="picked"></ul>
+                <p class="shop-picked-empty" id="picked-empty">Nenhuma receita ainda. Busque acima ou traga as do cardápio.</p>
+                <div class="shop-picker-actions">
+                    <button class="btn-text" type="button" id="from-menu-btn">Trazer receitas do cardápio da semana</button>
+                    <button class="btn-text" type="button" id="clear-recipes-btn">Tirar todas as receitas</button>
+                </div>
+            </section>
 
             <div id="content" class="d-none">
                 <div class="toolbar shop-toolbar">
@@ -184,7 +205,10 @@
         }
 
         // === Estado ===
-        let state = { sig: '', checked: [], extras: [] };
+        // source: 'menu' (cardápio da semana) ou 'custom' (lista montada).
+        // Cada origem tem suas próprias marcações; os itens avulsos valem para as duas.
+        let state = { source: 'menu', recipes: [], checked: { menu: [], custom: [] }, sig: { menu: '', custom: '' }, extras: [] };
+        let recipes = [];
         let items = [];
 
         function loadMenu() {
@@ -197,7 +221,15 @@
         function loadState() {
             try {
                 const s = JSON.parse(localStorage.getItem(LIST_KEY));
-                if (s && Array.isArray(s.checked) && Array.isArray(s.extras)) state = s;
+                if (!s || !Array.isArray(s.extras)) return;
+                if (Array.isArray(s.checked)) {
+                    // formato antigo: só havia a lista do cardápio
+                    state.checked.menu = s.checked;
+                    state.sig.menu = s.sig || '';
+                    state.extras = s.extras;
+                } else {
+                    state = { ...state, ...s };
+                }
             } catch (e) { /* ignora */ }
         }
 
@@ -205,10 +237,21 @@
             try { localStorage.setItem(LIST_KEY, JSON.stringify(state)); } catch (e) { /* storage indisponível */ }
         }
 
-        function buildItems(recipes, menu) {
-            const byName = new Map(recipes.map(r => [r.nome, r]));
+        const findRecipe = nome => recipes.find(r => r.nome === nome);
+
+        function menuRecipes(menu) {
             // Uma receita repetida na semana entra uma vez por dia em que aparece.
-            const used = menu.flatMap(day => SLOT_KEYS.map(k => day?.[k]?.nome)).filter(n => byName.has(n)).map(n => byName.get(n));
+            return menu.flatMap(day => SLOT_KEYS.map(k => day?.[k]?.nome)).map(findRecipe).filter(Boolean);
+        }
+
+        function customRecipes() {
+            return state.recipes.flatMap(({ nome, vezes }) => {
+                const r = findRecipe(nome);
+                return r ? Array(vezes).fill(r) : [];
+            });
+        }
+
+        function buildItems(used) {
             const map = new Map();
             used.forEach(r => {
                 Object.entries(r.ingredientes || {}).forEach(([name, qty]) => {
@@ -225,6 +268,8 @@
             return { list: [...map.values()], sig: used.map(r => r.nome).sort().join('|') };
         }
 
+        const checkedIds = () => new Set(state.checked[state.source]);
+
         function allItems() {
             return [
                 ...items.map(it => ({ ...it, id: 'r:' + it.key, qty: qtyText(it.qtys) })),
@@ -233,7 +278,7 @@
         }
 
         function render() {
-            const checked = new Set(state.checked);
+            const checked = checkedIds();
             const all = allItems();
             const html = GROUPS.map(g => {
                 const rows = all.filter(it => it.group === g)
@@ -272,7 +317,7 @@
         }
 
         function listAsText() {
-            const checked = new Set(state.checked);
+            const checked = checkedIds();
             const all = allItems().filter(it => !checked.has(it.id));
             const lines = ['Lista de compras', ''];
             GROUPS.forEach(g => {
@@ -296,22 +341,97 @@
             setTimeout(() => { btn.textContent = 'Copiar lista'; }, 2000);
         }
 
+        function setChecked(ids) {
+            state.checked[state.source] = [...ids];
+        }
+
+        // Recalcula a lista a partir da origem escolhida e mostra a tela certa.
+        function refresh() {
+            const isMenu = state.source === 'menu';
+            document.querySelectorAll('[data-source]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.source === state.source)));
+            document.getElementById('custom-panel').classList.toggle('d-none', isMenu);
+
+            const menu = loadMenu();
+            if (isMenu && !menu) {
+                document.getElementById('empty').classList.remove('d-none');
+                document.getElementById('content').classList.add('d-none');
+                return;
+            }
+            document.getElementById('empty').classList.add('d-none');
+
+            const built = buildItems(isMenu ? menuRecipes(menu) : customRecipes());
+            items = built.list;
+            // As receitas mudaram: as marcações antigas não valem mais (as dos itens avulsos ficam).
+            if (state.sig[state.source] !== built.sig) {
+                setChecked(state.checked[state.source].filter(id => id.startsWith('x:')));
+                state.sig[state.source] = built.sig;
+                saveState();
+            }
+            if (!isMenu) renderPicked();
+            render();
+            document.getElementById('content').classList.remove('d-none');
+        }
+
+        // === Lista montada: escolha de receitas ===
+        function renderPicked() {
+            document.getElementById('picked').innerHTML = state.recipes.map(({ nome, vezes }, i) => `
+                <li class="shop-pick">
+                    <button type="button" class="slot-name" data-open="${i}">${esc(nome)}</button>
+                    <span class="shop-stepper" role="group" aria-label="Vezes que vai fazer ${esc(nome)}">
+                        <button type="button" data-step="-1" data-i="${i}" aria-label="Menos uma vez">&minus;</button>
+                        <span class="shop-times">${vezes}&times;</span>
+                        <button type="button" data-step="1" data-i="${i}" aria-label="Mais uma vez">+</button>
+                    </span>
+                    <button type="button" class="shop-remove" data-unpick="${i}" aria-label="Tirar ${esc(nome)} da lista">Tirar</button>
+                </li>`).join('');
+            document.getElementById('picked-empty').classList.toggle('d-none', state.recipes.length > 0);
+            document.getElementById('clear-recipes-btn').classList.toggle('d-none', state.recipes.length === 0);
+        }
+
+        function renderResults() {
+            const q = plain(document.getElementById('recipe-search').value);
+            const box = document.getElementById('recipe-results');
+            if (!q) { box.innerHTML = ''; return; }
+            const picked = new Set(state.recipes.map(r => r.nome));
+            const hits = recipes.filter(r => plain(r.nome).includes(q)).slice(0, 8);
+            box.innerHTML = hits.length
+                ? hits.map(r => `
+                    <li><button type="button" data-pick="${esc(r.nome)}">
+                        <span>${esc(r.nome)}</span>
+                        <span class="shop-from">${picked.has(r.nome) ? 'Na lista · adicionar mais uma vez' : esc((r.categorias || [])[0] || '')}</span>
+                    </button></li>`).join('')
+                : '<li class="shop-from px-2 py-2">Nenhuma receita encontrada</li>';
+        }
+
+        function addRecipe(nome, vezes = 1) {
+            const cur = state.recipes.find(r => r.nome === nome);
+            if (cur) cur.vezes += vezes; else state.recipes.push({ nome, vezes });
+            saveState();
+            refresh();
+        }
+
         function bind() {
+            document.querySelectorAll('[data-source]').forEach(btn => btn.addEventListener('click', () => {
+                state.source = btn.dataset.source;
+                saveState();
+                refresh();
+            }));
+
             document.getElementById('list').addEventListener('change', e => {
                 const id = e.target.dataset.id;
                 if (!id) return;
-                const set = new Set(state.checked);
+                const set = checkedIds();
                 e.target.checked ? set.add(id) : set.delete(id);
-                state.checked = [...set];
+                setChecked(set);
                 saveState();
                 render();
             });
             document.getElementById('list').addEventListener('click', e => {
                 const i = e.target.dataset.remove;
                 if (i === undefined) return;
-                const nome = state.extras[+i];
+                const id = 'x:' + plain(state.extras[+i]);
                 state.extras.splice(+i, 1);
-                state.checked = state.checked.filter(id => id !== 'x:' + plain(nome));
+                ['menu', 'custom'].forEach(src => { state.checked[src] = state.checked[src].filter(c => c !== id); });
                 saveState();
                 render();
             });
@@ -328,35 +448,67 @@
                 input.focus();
             });
             document.getElementById('uncheck-btn').addEventListener('click', () => {
-                state.checked = [];
+                setChecked([]);
                 saveState();
                 render();
             });
             document.getElementById('copy-btn').addEventListener('click', copyList);
+
+            // Lista montada
+            const search = document.getElementById('recipe-search');
+            search.addEventListener('input', renderResults);
+            document.getElementById('recipe-results').addEventListener('click', e => {
+                const btn = e.target.closest('[data-pick]');
+                if (!btn) return;
+                addRecipe(btn.dataset.pick);
+                search.value = '';
+                renderResults();
+                search.focus();
+            });
+            document.getElementById('picked').addEventListener('click', e => {
+                const btn = e.target.closest('button');
+                if (!btn) return;
+                const d = btn.dataset;
+                if (d.open !== undefined) {
+                    App.showRecipeModal(findRecipe(state.recipes[+d.open].nome));
+                    return;
+                }
+                if (d.step !== undefined) {
+                    const r = state.recipes[+d.i];
+                    r.vezes = Math.max(1, Math.min(14, r.vezes + +d.step));
+                } else if (d.unpick !== undefined) {
+                    state.recipes.splice(+d.unpick, 1);
+                } else return;
+                saveState();
+                refresh();
+            });
+            document.getElementById('from-menu-btn').addEventListener('click', () => {
+                const menu = loadMenu();
+                if (!menu) { window.location.href = 'gerador.html'; return; }
+                menuRecipes(menu).forEach(r => {
+                    const cur = state.recipes.find(x => x.nome === r.nome);
+                    if (cur) cur.vezes += 1; else state.recipes.push({ nome: r.nome, vezes: 1 });
+                });
+                saveState();
+                refresh();
+            });
+            document.getElementById('clear-recipes-btn').addEventListener('click', () => {
+                state.recipes = [];
+                saveState();
+                refresh();
+            });
         }
 
         async function init() {
             try {
-                const recipes = await App.loadRecipes();
+                recipes = await App.loadRecipes();
                 try { await App.loadSeasonal(); } catch (e) { console.error('Sazonalidade indisponível', e); }
-                const menu = loadMenu();
-                document.getElementById('loading').classList.add('d-none');
-                if (!menu) {
-                    document.getElementById('empty').classList.remove('d-none');
-                    return;
-                }
                 loadState();
-                const built = buildItems(recipes, menu);
-                items = built.list;
-                // Cardápio mudou: as marcações antigas não valem mais (os itens avulsos ficam).
-                if (state.sig !== built.sig) {
-                    state.checked = state.checked.filter(id => id.startsWith('x:'));
-                    state.sig = built.sig;
-                    saveState();
-                }
+                // Receitas removidas do JSON saem da lista montada
+                state.recipes = state.recipes.filter(r => findRecipe(r.nome));
+                document.getElementById('loading').classList.add('d-none');
                 bind();
-                render();
-                document.getElementById('content').classList.remove('d-none');
+                refresh();
             } catch (error) {
                 console.error(error);
                 document.getElementById('loading').textContent = 'Não foi possível carregar as receitas. Se abriu o arquivo direto do disco, use um servidor local (por exemplo, python3 -m http.server).';
@@ -365,6 +517,7 @@
 
         document.addEventListener('DOMContentLoaded', init);
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>
