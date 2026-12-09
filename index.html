@@ -31,7 +31,7 @@
 
     <div class="wrap">
         <main>
-            <h1 class="visually-hidden">Receitas</h1>
+            <h1 class="page-title">Receitas</h1>
 
             <input type="search" id="search" class="search-input" aria-label="Buscar receita"
                 placeholder="Buscar receita por nome" oninput="filterRecipes()">
@@ -199,19 +199,18 @@
             }
 
             grid.innerHTML = list.map(recipe => `
-                <article class="recipe-card" data-name="${esc(recipe.nome)}" role="button" tabindex="0">
+                <article class="recipe-card">
                     ${photoHTML(recipe)}
                     <div>
-                        <h2 class="recipe-title">${esc(recipe.nome)}</h2>
+                        <h2 class="recipe-title"><button type="button" class="card-link" data-name="${esc(recipe.nome)}">${esc(recipe.nome)}</button></h2>
                         <div class="recipe-meta">${[portions(recipe), protein(recipe)].filter(Boolean).join(' · ')}${recipe.verificado ? ' · <span class="verified">verificada</span>' : ''}</div>
                     </div>
                 </article>
             `).join('');
 
-            grid.querySelectorAll('.recipe-card').forEach(card => {
-                const open = () => App.showRecipeModal(recipes.find(r => r.nome === card.dataset.name));
-                card.addEventListener('click', open);
-                card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+            // O botão no título cobre o cartão inteiro (ver .card-link::after), então clicar em qualquer parte abre a receita.
+            grid.querySelectorAll('.card-link').forEach(btn => {
+                btn.addEventListener('click', () => App.showRecipeModal(recipes.find(r => r.nome === btn.dataset.name)));
             });
         }
 

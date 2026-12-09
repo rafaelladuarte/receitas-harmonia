@@ -220,12 +220,28 @@ button { font: inherit; color: inherit; }
 }
 
 .recipe-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 10px;
     cursor: pointer;
     min-width: 0;
+    border-radius: var(--radius);
 }
+
+/* O botão fica no título (lido como título e como botão) e se estende sobre o cartão todo. */
+.card-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+.card-link::after { content: ""; position: absolute; inset: 0; }
+.card-link:focus-visible { outline: none; }
+.recipe-card:has(.card-link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 .recipe-card .photo {
     aspect-ratio: 4 / 3;
@@ -257,7 +273,7 @@ button { font: inherit; color: inherit; }
     border: 1px solid var(--accent);
     border-radius: 2px;
     padding: 0 5px;
-    font-size: 0.65rem;
+    font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     transform: rotate(-2deg);
@@ -276,7 +292,7 @@ button { font: inherit; color: inherit; }
     justify-content: center;
     color: var(--ink-soft);
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     text-align: center;
@@ -391,7 +407,7 @@ button { font: inherit; color: inherit; }
 
 .slot-cat {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--ink-soft);
@@ -464,7 +480,7 @@ button { font: inherit; color: inherit; }
     color: var(--ink-soft);
 }
 
-.tag-accent { color: var(--accent); border-color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--font-mono); font-size: 0.7rem; }
+.tag-accent { color: var(--accent); border-color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--font-mono); font-size: 0.78rem; }
 
 .section-label {
     font-family: var(--font-mono);
@@ -579,7 +595,7 @@ button { font: inherit; color: inherit; }
 
 .food-n {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.78rem;
     opacity: 0.85;
     border-left: 1px solid currentColor;
     padding-left: 8px;
@@ -608,10 +624,10 @@ button { font: inherit; color: inherit; }
 .matrix-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .matrix { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.85rem; }
 .matrix th, .matrix td { padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--line); }
-.matrix thead th { font-family: var(--font-mono); font-weight: 500; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); position: sticky; top: 0; background: var(--surface); }
+.matrix thead th { font-family: var(--font-mono); font-weight: 500; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); position: sticky; top: 0; background: var(--surface); }
 .matrix .matrix-name { text-align: left; padding-left: 12px; font-weight: 500; position: sticky; left: 0; background: var(--surface); min-width: 130px; }
-.matrix-group th { text-align: left; padding: 10px 12px 6px; font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); background: var(--bg); }
-.matrix td { font-family: var(--font-mono); font-size: 0.7rem; }
+.matrix-group th { text-align: left; padding: 10px 12px 6px; font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); background: var(--bg); }
+.matrix td { font-family: var(--font-mono); font-size: 0.78rem; }
 .matrix td.lv2 { background: var(--accent); color: var(--accent-ink); }
 .matrix td.lv1 { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--ink); }
 .matrix th.now { color: var(--ink); box-shadow: inset 0 -3px 0 var(--accent); }
@@ -759,7 +775,7 @@ button { font: inherit; color: inherit; }
 
 .meal-label {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     font-weight: 500;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -883,7 +899,7 @@ button { font: inherit; color: inherit; }
 .pick-text { display: flex; flex-direction: column; min-width: 0; }
 .pick-name { font-weight: 500; line-height: 1.3; }
 .pick-meta { font-size: 0.78rem; color: var(--ink-soft); }
-.pick-badge { font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent); border: 1px solid var(--accent); border-radius: 2px; padding: 0 4px; margin-left: 4px; vertical-align: 2px; }
+.pick-badge { font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); border: 1px solid var(--accent); border-radius: 2px; padding: 0 4px; margin-left: 4px; vertical-align: 2px; }
 
 @media (max-width: 640px) {
     .slot { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 10px; }
