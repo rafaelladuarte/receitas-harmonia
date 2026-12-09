@@ -2975,7 +2975,7 @@
     },
     {
         "nome": "Omelete de Atum",
-        "verificado": false,
+        "verificado": true,
         "porção": 2,
         "ingredientes": {
             "Ovos": "2 unidades",
@@ -3031,7 +3031,7 @@
     },
     {
         "nome": "Ceviche de Atum",
-        "verificado": false,
+        "verificado": true,
         "porção": 8,
         "ingredientes": {
             "Caldo de legumes": "1/4 xícara de chá",
@@ -3252,7 +3252,7 @@
     },
     {
         "nome": "Creme de Açaí com Whey",
-        "verificado": false,
+        "verificado": true,
         "porção": 1,
         "ingredientes": {
             "Polpa de Açaí": "100g sem açúcar, congelada",
