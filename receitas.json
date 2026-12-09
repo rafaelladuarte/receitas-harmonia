@@ -3986,38 +3986,42 @@
         "image": "caldinho-de-feijao.webp"
     },
     {
-        "nome": "Caldo de Frango Caseiro",
+        "nome": "Caldo de Frango com Batatas",
         "verificado": false,
-        "porção": 12,
+        "porção": 5,
         "ingredientes": {
-            "Frango Inteiro": "1 unidade (cerca de 2 kg)",
-            "Cenoura": "1 unidade",
-            "Salsão": "1 talo",
-            "Cebola": "1 unidade",
-            "Água": "4 litros",
-            "Louro": "1 folha",
-            "Salsinha": "1 talo com folhas",
-            "Alho-poró": "1 folha",
-            "Pimenta-do-reino em grãos": "4 grãos",
-            "Cravo-da-índia": "3 unidades"
+            "Frango": "500g",
+            "Batata Inglesa": "1kg sem casca",
+            "Bacon": "150g picado",
+            "Cebola": "1 unidade (200g) picada",
+            "Alho": "3 dentes picados",
+            "Pimentão": "1/4 unidade picado (60g)",
+            "Azeite": "2 colheres de sopa",
+            "Pimenta-do-reino": "1/4 colher de chá (ou a gosto)",
+            "Curry": "1/2 colher de chá",
+            "Páprica Defumada": "1 colher de sopa (doce ou picante)",
+            "Pimenta Calabresa": "1/2 colher de chá",
+            "Sal": "1/2 colher de chá (ou a gosto)",
+            "Água": "1 litro + 1 xícara (250 ml)",
+            "Cheiro-verde": "1/4 xícara (ou a gosto)"
         },
         "receita": [
-            "Lave e descasque a cenoura e corte em 4 pedaços. Separe uma folha do salsão e corte o talo em 4. Descasque a cebola e corte em quartos.",
-            "Amarre com barbante a folha de salsão, a folha de alho-poró, o louro e o talo de salsinha, formando um buquê de ervas. Reserve.",
-            "Retire os miúdos do frango. Corte as duas metades do peito rente ao osso e reserve.",
-            "Num caldeirão, coloque o frango, os peitos, a cenoura, o salsão e a cebola. Cubra com a água.",
-            "Leve ao fogo médio até começar a ferver. Abaixe o fogo e cozinhe sem tampa por 20 minutos. Retire os peitos, separe a carne da pele, devolva a pele à panela e guarde a carne na geladeira para outra receita.",
-            "Cozinhe em fogo baixo por mais 1h40, sem deixar ferver forte (o caldo fica turvo e perde sabor). Retire a espuma da superfície de vez em quando.",
-            "Junte o buquê de ervas, a pimenta e o cravo e cozinhe por mais 2 horas, olhando a cada meia hora.",
-            "Desligue o fogo, descarte o frango e coe o caldo numa peneira. Use em sopas, cremes e risotos. Dura 5 dias na geladeira ou 3 meses no congelador."
+            "Na panela de pressão em fogo alto, aqueça o azeite e sele o frango até dourar.",
+            "Junte a cebola e o alho e misture. Acrescente o pimentão e tempere com pimenta-do-reino, curry, páprica, calabresa e sal, mexendo até o frango pegar cor.",
+            "Adicione 1 litro de água, tampe e cozinhe por 20 minutos após pegar pressão.",
+            "Retire o frango, desfie e reserve o caldo. Separe um pouco do frango para finalizar.",
+            "Volte o caldo à panela de pressão com as batatas em pedaços e mais 1 xícara de água. Cozinhe por 10 minutos após pegar pressão.",
+            "Bata as batatas com o caldo no liquidificador até ficar homogêneo.",
+            "Na panela, frite o bacon e reserve uma parte. Despeje o creme batido, misture e junte o frango desfiado e o cheiro-verde.",
+            "Sirva quente, finalizando com o frango, o bacon e o cheiro-verde reservados."
         ],
         "categorias": [
-            "Lanches"
+            "Prato Principal"
         ],
         "tags": [
-            "Leve",
+            "Rico em proteína",
             "Textura macia"
         ],
-        "image": "caldo-de-frango.webp"
+        "image": "caldo-de-frango-com-batatas.webp"
     }
 ]
