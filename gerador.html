@@ -33,10 +33,15 @@
         <main>
             <h1 class="page-title" id="page-title">Cardápio da semana</h1>
 
+            <div class="mode-switch" role="group" aria-label="Tipo de cardápio">
+                <button type="button" data-mode="week" aria-pressed="true">Semana</button>
+                <button type="button" data-mode="single" aria-pressed="false">Refeição única</button>
+            </div>
+
             <details class="filters menu-settings" id="menu-settings" open>
                 <summary>Ajustar cardápio<span class="settings-summary" id="settings-summary"></span></summary>
 
-            <div class="filter-group meal-picker">
+            <div class="filter-group meal-picker" id="days-row">
                 <span class="filter-label" id="lbl-days">Dias</span>
                 <div class="chips" role="group" aria-labelledby="lbl-days" id="day-chips"></div>
             </div>
@@ -45,6 +50,8 @@
                 <span class="filter-label" id="lbl-meals">Refeições</span>
                 <div class="chips" role="group" aria-labelledby="lbl-meals" id="meal-chips"></div>
             </div>
+
+            <p class="settings-note" id="settings-note" aria-live="polite"></p>
 
             <div class="toolbar mt-3">
                 <div>
@@ -237,9 +244,17 @@
             announce(view.single ? 'Nova refeição gerada' : 'Nova semana gerada');
         }
 
+        let noteTimer;
+        function note(text) {
+            const el = document.getElementById('settings-note');
+            el.textContent = text;
+            clearTimeout(noteTimer);
+            noteTimer = setTimeout(() => { el.textContent = ''; }, 4000);
+        }
+
         function toggleMeal(key) {
             const on = !meals.includes(key);
-            if (!on && meals.length === 1) return; // pelo menos uma refeição
+            if (!on && meals.length === 1) { note('Deixe pelo menos uma refeição ligada.'); return; }
             meals = MEALS.map(m => m.key).filter(k => k === key ? on : meals.includes(k));
             const meal = MEALS.find(m => m.key === key);
             if (on) fillEmpty();
@@ -251,11 +266,8 @@
         }
 
         function toggleDay(d) {
-            if (view.single) {
-                view = { single: false, days: view.days };
-                if (!view.days.includes(d)) view.days.push(d);
-            } else if (view.days.includes(d)) {
-                if (view.days.length === 1) return; // pelo menos um dia
+            if (view.days.includes(d)) {
+                if (view.days.length === 1) { note('Deixe pelo menos um dia ligado.'); return; }
                 view.days = view.days.filter(x => x !== d);
                 menu[d] = {}; // dia desligado sai do cardápio e da lista de compras
             } else {
@@ -268,25 +280,34 @@
             render();
         }
 
-        function toggleSingle() {
-            view.single = !view.single;
+        function setMode(single) {
+            if (view.single === single) return;
+            view.single = single;
             fillEmpty();
             saveView();
             save();
             renderDayChips();
             render();
+            announce(single ? 'Mostrando a refeição única' : 'Mostrando a semana');
+        }
+
+        // Recria os botões e devolve o foco ao que estava focado.
+        function keepFocus(box, attr, html) {
+            const focused = box.contains(document.activeElement) ? document.activeElement.getAttribute(attr) : null;
+            box.innerHTML = html;
+            if (focused !== null) box.querySelector(`[${attr}="${focused}"]`)?.focus();
         }
 
         function renderDayChips() {
-            const box = document.getElementById('day-chips');
-            const dayBtns = DAY_SHORT.map((short, d) => {
-                const on = !view.single && view.days.includes(d);
-                return `<button type="button" class="chip" data-day-chip="${d}" aria-pressed="${on}" aria-label="${DAYS[d]}">${short}</button>`;
-            }).join('');
-            box.innerHTML = dayBtns + `<span class="chip-sep" aria-hidden="true"></span>
-                <button type="button" class="chip" id="single-chip" aria-pressed="${view.single}">Refeição única</button>`;
-            box.querySelectorAll('[data-day-chip]').forEach(btn => btn.addEventListener('click', () => toggleDay(+btn.dataset.dayChip)));
-            document.getElementById('single-chip').addEventListener('click', toggleSingle);
+            const only = view.days.length === 1;
+            keepFocus(document.getElementById('day-chips'), 'data-day-chip', DAY_SHORT.map((short, d) => {
+                const on = view.days.includes(d);
+                const locked = on && only;
+                return `<button type="button" class="chip${locked ? ' chip-locked' : ''}" data-day-chip="${d}" aria-pressed="${on}"
+                            aria-label="${DAYS[d]}${locked ? ' (único dia ligado)' : ''}">${short}</button>`;
+            }).join(''));
+            document.getElementById('days-row').classList.toggle('d-none', view.single);
+            document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.mode === 'single') === view.single)));
             document.getElementById('regen-btn').textContent = view.single ? 'Gerar nova refeição' : 'Gerar nova semana';
             const title = view.single ? 'Refeição única' : 'Cardápio da semana';
             document.getElementById('page-title').textContent = title;
@@ -296,9 +317,9 @@
 
         // Resumo mostrado no botão "Ajustar cardápio" quando o painel está fechado (celular).
         function renderSummary() {
-            const days = view.single ? 'Refeição única' : (view.days.length === 7 ? 'Todos os dias' : `${view.days.length} ${view.days.length === 1 ? 'dia' : 'dias'}`);
             const mealsTxt = activeMeals().map(m => m.label).join(', ');
-            document.getElementById('settings-summary').textContent = `${days}; ${mealsTxt}`;
+            const days = view.days.length === 7 ? 'Todos os dias' : view.days.slice().sort((a, b) => a - b).map(d => DAY_SHORT[d]).join(', ');
+            document.getElementById('settings-summary').textContent = view.single ? mealsTxt : `${days}; ${mealsTxt}`;
         }
 
         function announce(text) {
@@ -336,13 +357,12 @@
 
         function renderMealChips() {
             const box = document.getElementById('meal-chips');
-            box.innerHTML = MEALS.map(m => {
+            keepFocus(box, 'data-meal', MEALS.map(m => {
                 const on = meals.includes(m.key);
-                const only = on && meals.length === 1;
-                return `<button type="button" class="chip" data-meal="${m.key}" aria-pressed="${on}"
-                            ${only ? 'title="Deixe pelo menos uma refeição"' : ''}>${esc(m.label)}</button>`;
-            }).join('');
-            box.querySelectorAll('[data-meal]').forEach(btn => btn.addEventListener('click', () => toggleMeal(btn.dataset.meal)));
+                const locked = on && meals.length === 1;
+                return `<button type="button" class="chip${locked ? ' chip-locked' : ''}" data-meal="${m.key}" aria-pressed="${on}"
+                            aria-label="${esc(m.label)}${locked ? ' (única refeição ligada)' : ''}">${esc(m.label)}</button>`;
+            }).join(''));
             if (document.getElementById('settings-summary')) renderSummary();
         }
 
@@ -390,6 +410,16 @@
                     </div>
                 </div>`;
         }
+
+        document.getElementById('day-chips').addEventListener('click', e => {
+            const b = e.target.closest('[data-day-chip]');
+            if (b) toggleDay(+b.dataset.dayChip);
+        });
+        document.getElementById('meal-chips').addEventListener('click', e => {
+            const b = e.target.closest('[data-meal]');
+            if (b) toggleMeal(b.dataset.meal);
+        });
+        document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode === 'single')));
 
         const settingsEl = document.getElementById('menu-settings');
         const mobileMQ = window.matchMedia('(max-width: 640px)');
