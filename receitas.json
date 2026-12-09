@@ -189,7 +189,8 @@
         "tags": [
             "Rico em proteína",
             "Baixo carboidrato",
-            "Pós-treino"
+            "Pós-treino",
+            "Leve"
         ],
         "image": "salada_de_frango.jpg"
     },
@@ -330,7 +331,7 @@
             "Retire da airfryer e sirva quente."
         ],
         "categorias": [
-            "Lanches"
+            "Prato Principal"
         ],
         "tags": [
             "Rico em proteína"
@@ -389,7 +390,6 @@
             "Sirva em seguida."
         ],
         "categorias": [
-            "Lanches",
             "Lanches"
         ],
         "tags": [
@@ -437,7 +437,7 @@
             "Leve ao forno para gratinar, em fogo médio, por 20 minutos ou até que o queijo esteja derretido."
         ],
         "categorias": [
-            "Lanches"
+            "Prato Principal"
         ],
         "tags": [
             "Rico em proteína"
@@ -526,7 +526,6 @@
         "tags": [
             "Rico em proteína",
             "Baixo carboidrato",
-            "Leve",
             "Pós-treino"
         ],
         "image": "coxa-sobre-coxa.jpg"
@@ -862,8 +861,6 @@
         ],
         "tags": [
             "Rico em proteína",
-            "Baixo carboidrato",
-            "Leve",
             "Pós-treino"
         ],
         "image": "frango-teriyaki.jpg"
@@ -1013,6 +1010,7 @@
         "porção": 4,
         "ingredientes": {
             "Carne de Bife": "500g, cortada em cubos",
+            "Batata": "4 unidades médias",
             "Alho": "2 dentes picados",
             "Cebola": "1 unidade picada",
             "Tomate": "2 unidades picadas",
@@ -1031,7 +1029,6 @@
         ],
         "tags": [
             "Rico em proteína",
-            "Baixo carboidrato",
             "Pós-treino"
         ],
         "image": "carne-de-panela-com-batata.webp"
@@ -1109,8 +1106,7 @@
             "Prato Principal"
         ],
         "tags": [
-            "Rico em proteína",
-            "Baixo carboidrato"
+            "Rico em proteína"
         ],
         "image": "bife-a-parmegiana.webp"
     },
@@ -1427,7 +1423,6 @@
         "tags": [
             "Rico em proteína",
             "Baixo carboidrato",
-            "Leve",
             "Pós-treino"
         ],
         "image": "pernil-assado-a-molho-madeira.webp"
@@ -1488,8 +1483,7 @@
             "Prato Principal"
         ],
         "tags": [
-            "Rico em proteína",
-            "Pós-treino"
+            "Rico em proteína"
         ],
         "image": "costelinha-suina-caramelizada.webp"
     },
@@ -1549,7 +1543,6 @@
         "tags": [
             "Rico em proteína",
             "Baixo carboidrato",
-            "Leve",
             "Pós-treino"
         ],
         "image": "bisteca-de-porco-grelhada.webp"
@@ -1988,9 +1981,7 @@
         "categorias": [
             "Guarnição"
         ],
-        "tags": [
-            "Rico em fibras"
-        ],
+        "tags": [],
         "image": "salada-batata-maionese.avif"
     },
     {
@@ -2489,8 +2480,7 @@
             "Guarnição"
         ],
         "tags": [
-            "Rico em fibras",
-            "Leve"
+            "Rico em fibras"
         ],
         "image": "guacamole.webp",
         "porção": "2 porções"
@@ -3071,7 +3061,8 @@
         "tags": [
             "Rico em proteína",
             "Baixo carboidrato",
-            "Pós-treino"
+            "Pós-treino",
+            "Leve"
         ],
         "image": "ceviche-de-atum.jpg"
     },
@@ -3133,7 +3124,8 @@
             "Rico em proteína",
             "Rico em fibras",
             "Leve",
-            "Pós-treino"
+            "Pós-treino",
+            "Textura macia"
         ],
         "image": "caldo-verde-proteico-batido.webp"
     },
@@ -3165,7 +3157,8 @@
         ],
         "tags": [
             "Rico em proteína",
-            "Pós-treino"
+            "Pós-treino",
+            "Textura macia"
         ],
         "image": "pure-de-batata-doce-com-frango-desfiado-cremoso.webp"
     },
@@ -3195,7 +3188,8 @@
         ],
         "tags": [
             "Rico em proteína",
-            "Pós-treino"
+            "Pós-treino",
+            "Textura macia"
         ],
         "image": "creme-de-abobora-com-carne-moida.webp"
     },
