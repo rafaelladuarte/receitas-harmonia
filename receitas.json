@@ -47,7 +47,7 @@
             "Baixo carboidrato",
             "Café da manhã"
         ],
-        "image": "iogurte_banana.jpg"
+        "image": "iogurte_banana.webp"
     },
     {
         "nome": "Pão de Forma com Doce de Leite",
@@ -68,7 +68,7 @@
         "tags": [
             "Café da manhã"
         ],
-        "image": "pao_forma_doce_leite.png"
+        "image": "pao_forma_doce_leite.webp"
     },
     {
         "nome": "Banana com Granola e Mel",
@@ -93,7 +93,7 @@
             "Pré-treino",
             "Café da manhã"
         ],
-        "image": "banana_granola_mel.png"
+        "image": "banana_granola_mel.webp"
     },
     {
         "nome": "Tapioca com Frango Desfiado",
@@ -118,7 +118,7 @@
             "Pós-treino",
             "Café da manhã"
         ],
-        "image": "tapioca_frango_desfiado.png"
+        "image": "tapioca_frango_desfiado.webp"
     },
     {
         "nome": "Cuscuz Cozido com Ovo",
@@ -144,7 +144,7 @@
             "Pós-treino",
             "Café da manhã"
         ],
-        "image": "cuscuz_ovo.png"
+        "image": "cuscuz_ovo.webp"
     },
     {
         "nome": "Torrada com Creme de Ricota Light",
@@ -192,7 +192,7 @@
             "Pós-treino",
             "Leve"
         ],
-        "image": "salada_de_frango.jpg"
+        "image": "salada_de_frango.webp"
     },
     {
         "nome": "Purê de Batata Inglesa",
@@ -242,7 +242,7 @@
             "Rico em proteína",
             "Café da manhã"
         ],
-        "image": "pao_frances_ovo_mexido.jpg"
+        "image": "pao_frances_ovo_mexido.webp"
     },
     {
         "nome": "Wrap de Peito de Peru com Alface e Creme de Ricota",
@@ -273,7 +273,7 @@
             "Baixo carboidrato",
             "Pós-treino"
         ],
-        "image": "wrap_peru_ricota.png"
+        "image": "wrap_peru_ricota.webp"
     },
     {
         "nome": "Frango Grelhado com Batata Doce e Brócolis",
@@ -303,7 +303,7 @@
             "Rico em fibras",
             "Pós-treino"
         ],
-        "image": "frango_grelhado_brocolis_batata_doce.png"
+        "image": "frango_grelhado_brocolis_batata_doce.webp"
     },
     {
         "nome": "Batata Recheada com Frango",
@@ -336,7 +336,7 @@
         "tags": [
             "Rico em proteína"
         ],
-        "image": "batata_recheada_frango.png"
+        "image": "batata_recheada_frango.webp"
     },
     {
         "nome": "Nuggets Caseiro",
@@ -369,7 +369,7 @@
         "tags": [
             "Rico em proteína"
         ],
-        "image": "nuggets_caseiro.jpg"
+        "image": "nuggets_caseiro.webp"
     },
     {
         "nome": "Crepioca com Requeijão Cremoso e Peito de Peru",
@@ -396,7 +396,7 @@
             "Rico em proteína",
             "Café da manhã"
         ],
-        "image": "crepioca_requeijao_peru.png"
+        "image": "crepioca_requeijao_peru.webp"
     },
     {
         "nome": "Panqueca com Carne Moída",
@@ -442,7 +442,7 @@
         "tags": [
             "Rico em proteína"
         ],
-        "image": "panqueca_carne_moida.png"
+        "image": "panqueca_carne_moida.webp"
     },
     {
         "nome": "Macarrão com Almôndegas e Molho Vermelho",
@@ -473,7 +473,7 @@
         "tags": [
             "Rico em proteína"
         ],
-        "image": "macarrao-almondega.png"
+        "image": "macarrao-almondega.webp"
     },
     {
         "nome": "Frango Cremoso",
@@ -500,7 +500,7 @@
             "Rico em proteína",
             "Baixo carboidrato"
         ],
-        "image": "frango-cremoso.jpg"
+        "image": "frango-cremoso.webp"
     },
     {
         "nome": "Coxa e Sobrecoxa Assada",
@@ -528,7 +528,7 @@
             "Baixo carboidrato",
             "Pós-treino"
         ],
-        "image": "coxa-sobre-coxa.jpg"
+        "image": "coxa-sobre-coxa.webp"
     },
     {
         "nome": "Frango à Parmegiana",
@@ -556,7 +556,7 @@
         "tags": [
             "Rico em proteína"
         ],
-        "image": "frango-a-parmegiana.jpg"
+        "image": "frango-a-parmegiana.webp"
     },
     {
         "nome": "Frango Xadrez",
@@ -587,7 +587,7 @@
             "Leve",
             "Pós-treino"
         ],
-        "image": "frango-xadrez.jpeg"
+        "image": "frango-xadrez.webp"
     },
     {
         "nome": "Frango à Milanesa",
@@ -612,7 +612,7 @@
         "tags": [
             "Rico em proteína"
         ],
-        "image": "frango-milanesa.png"
+        "image": "frango-milanesa.webp"
     },
     {
         "nome": "Strogonoff de Frango",
@@ -639,7 +639,7 @@
             "Rico em proteína",
             "Baixo carboidrato"
         ],
-        "image": "strogonoff-de-frango.jpeg"
+        "image": "strogonoff-de-frango.webp"
     },
     {
         "nome": "Frango Grelhado",
@@ -667,7 +667,7 @@
             "Leve",
             "Pós-treino"
         ],
-        "image": "frango-grelhado.jpg"
+        "image": "frango-grelhado.webp"
     },
     {
         "nome": "Frango à Passarinho com Cebola",
@@ -694,7 +694,7 @@
             "Rico em proteína",
             "Baixo carboidrato"
         ],
-        "image": "frango-passarinho.jpg"
+        "image": "frango-passarinho.webp"
     },
     {
         "nome": "Filé de Frango ao Molho de Açafrão",
@@ -722,7 +722,7 @@
             "Rico em proteína",
             "Baixo carboidrato"
         ],
-        "image": "frango-molho-acafrao.jpg"
+        "image": "frango-molho-acafrao.webp"
     },
     {
         "nome": "Lasanha de Frango",
@@ -750,7 +750,7 @@
         "tags": [
             "Rico em proteína"
         ],
-        "image": "lasanha-frango.jpg"
+        "image": "lasanha-frango.webp"
     },
     {
         "nome": "Fricassê",
@@ -804,7 +804,7 @@
         "tags": [
             "Rico em proteína"
         ],
-        "image": "escondidinho-frango.jpg"
+        "image": "escondidinho-frango.webp"
     },
     {
         "nome": "Frango com Legumes",
@@ -837,7 +837,7 @@
             "Leve",
             "Pós-treino"
         ],
-        "image": "frango-legumes.jpg"
+        "image": "frango-legumes.webp"
     },
     {
         "nome": "Frango Teriyaki",
@@ -863,7 +863,7 @@
             "Rico em proteína",
             "Pós-treino"
         ],
-        "image": "frango-teriyaki.jpg"
+        "image": "frango-teriyaki.webp"
     },
     {
         "nome": "Frango ao Molho Curry",
@@ -921,7 +921,7 @@
             "Rico em proteína",
             "Baixo carboidrato"
         ],
-        "image": "File-de-Frango-ao-Molho-de-Mostarda.jpg"
+        "image": "File-de-Frango-ao-Molho-de-Mostarda.webp"
     },
     {
         "nome": "Galinha Caipira",
@@ -1576,7 +1576,7 @@
         "tags": [
             "Pré-treino"
         ],
-        "image": "macarrao-primavera.jpg"
+        "image": "macarrao-primavera.webp"
     },
     {
         "nome": "Mandioca Amanteigada",
@@ -1600,7 +1600,7 @@
             "Guarnição"
         ],
         "tags": [],
-        "image": "mandioca-amanteigada.jpg"
+        "image": "mandioca-amanteigada.webp"
     },
     {
         "nome": "Repolho Refogado",
@@ -1656,7 +1656,7 @@
             "Rico em fibras",
             "Leve"
         ],
-        "image": "chuchu-refogado.jpg"
+        "image": "chuchu-refogado.webp"
     },
     {
         "nome": "Seleta de Legumes",
@@ -1685,7 +1685,7 @@
         "tags": [
             "Rico em fibras"
         ],
-        "image": "seleta-legumes.jpg"
+        "image": "seleta-legumes.webp"
     },
     {
         "nome": "Creme de Milho",
@@ -1712,7 +1712,7 @@
             "Guarnição"
         ],
         "tags": [],
-        "image": "creme-milho.jpg"
+        "image": "creme-milho.webp"
     },
     {
         "nome": "Farofa Confete",
@@ -1797,7 +1797,7 @@
             "Rico em fibras",
             "Pré-treino"
         ],
-        "image": "batata-doce-rustica.jpg"
+        "image": "batata-doce-rustica.webp"
     },
     {
         "nome": "Batata Inglesa Cozida",
@@ -1872,7 +1872,7 @@
             "Guarnição"
         ],
         "tags": [],
-        "image": "batata-inglesa-gratinada.jpg"
+        "image": "batata-inglesa-gratinada.webp"
     },
     {
         "nome": "Purê de Abóbora Cabotiá",
@@ -1897,7 +1897,7 @@
         "tags": [
             "Rico em fibras"
         ],
-        "image": "pure-de-abobora.jpg"
+        "image": "pure-de-abobora.webp"
     },
     {
         "nome": "Abóbora Cabotiá Refogada",
@@ -1955,7 +1955,7 @@
             "Rico em fibras",
             "Leve"
         ],
-        "image": "abobrinha-italiana-refogada.jpg"
+        "image": "abobrinha-italiana-refogada.webp"
     },
     {
         "nome": "Salada de Batata com Maionese",
@@ -1982,7 +1982,7 @@
             "Guarnição"
         ],
         "tags": [],
-        "image": "salada-batata-maionese.avif"
+        "image": "salada-batata-maionese.webp"
     },
     {
         "nome": "Couve Refogada com Bacon",
@@ -2058,7 +2058,7 @@
             "Guarnição"
         ],
         "tags": [],
-        "image": "pure-banana-terra.jpg"
+        "image": "pure-banana-terra.webp"
     },
     {
         "nome": "Batata Inglesa Sauté",
@@ -2591,7 +2591,7 @@
             "Leve",
             "Café da manhã"
         ],
-        "image": "smoothie_morango_beterraba.png",
+        "image": "smoothie_morango_beterraba.webp",
         "porção": "1 porção"
     },
     {
@@ -2704,7 +2704,7 @@
             "Rico em fibras",
             "Leve"
         ],
-        "image": "salada-espinafre-maca.jpg"
+        "image": "salada-espinafre-maca.webp"
     },
     {
         "nome": "Salada Caprese",
@@ -2758,7 +2758,7 @@
         "tags": [
             "Leve"
         ],
-        "image": "salada-grega.avif"
+        "image": "salada-grega.webp"
     },
     {
         "nome": "Coleslaw (Salada de Repolho)",
@@ -2784,7 +2784,7 @@
         "tags": [
             "Rico em fibras"
         ],
-        "image": "salada-repolho.jpg"
+        "image": "salada-repolho.webp"
     },
     {
         "nome": "Salada Tropical com Frutas",
@@ -2812,7 +2812,7 @@
         "tags": [
             "Leve"
         ],
-        "image": "salada-tropical.jpg"
+        "image": "salada-tropical.webp"
     },
     {
         "nome": "Atum Xadrez",
@@ -2846,7 +2846,7 @@
             "Rico em proteína",
             "Pós-treino"
         ],
-        "image": "atum-xadrez.jpg"
+        "image": "atum-xadrez.webp"
     },
     {
         "nome": "Tortilla de Airfryer com Atum",
@@ -2880,7 +2880,7 @@
             "Rico em proteína",
             "Baixo carboidrato"
         ],
-        "image": "tortilla-de-arfryer-atum.jpg"
+        "image": "tortilla-de-arfryer-atum.webp"
     },
     {
         "nome": "Batata Rosti com Atum",
@@ -2912,7 +2912,7 @@
         "tags": [
             "Rico em proteína"
         ],
-        "image": "batata-rosti-atum.jpg"
+        "image": "batata-rosti-atum.webp"
     },
     {
         "nome": "Sanduíche de Atum, Mussarela, Tomate e Catupiry",
@@ -2942,7 +2942,7 @@
             "Rico em proteína",
             "Rico em fibras"
         ],
-        "image": "sanduiche-de-atum-mussarela-tomate-e-catupiry.jpg"
+        "image": "sanduiche-de-atum-mussarela-tomate-e-catupiry.webp"
     },
     {
         "nome": "Patê de Atum",
@@ -2971,7 +2971,7 @@
             "Rico em proteína",
             "Baixo carboidrato"
         ],
-        "image": "pate-de-atum.png"
+        "image": "pate-de-atum.webp"
     },
     {
         "nome": "Omelete de Atum",
@@ -2999,7 +2999,7 @@
             "Baixo carboidrato",
             "Pós-treino"
         ],
-        "image": "omelete-de-atum.png"
+        "image": "omelete-de-atum.webp"
     },
     {
         "nome": "Bruschettas",
@@ -3027,7 +3027,7 @@
             "Pré-treino",
             "Pós-treino"
         ],
-        "image": "bruschettas-atum.jpg"
+        "image": "bruschettas-atum.webp"
     },
     {
         "nome": "Ceviche de Atum",
@@ -3064,7 +3064,7 @@
             "Pós-treino",
             "Leve"
         ],
-        "image": "ceviche-de-atum.jpg"
+        "image": "ceviche-de-atum.webp"
     },
     {
         "nome": "Mingau Proteico Frio (Overnight Oats)",
@@ -3898,7 +3898,7 @@
         "tags": [
             "Textura macia"
         ],
-        "image": "pure-de-mandioquinha.jpg"
+        "image": "pure-de-mandioquinha.webp"
     },
     {
         "nome": "Vitamina de Mamão com Whey",
@@ -3954,7 +3954,7 @@
             "Rico em proteína",
             "Textura macia"
         ],
-        "image": "creme-de-abobora-com-peixe.jpg"
+        "image": "creme-de-abobora-com-peixe.webp"
     },
     {
         "nome": "Caldinho de Feijão",
@@ -3983,7 +3983,7 @@
         "tags": [
             "Rico em fibras"
         ],
-        "image": "caldinho-de-feijao.jpg"
+        "image": "caldinho-de-feijao.webp"
     },
     {
         "nome": "Caldo de Frango Caseiro",
