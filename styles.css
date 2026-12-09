@@ -754,3 +754,21 @@ button { font: inherit; color: inherit; }
 @media print {
     .shop-source, .shop-picker { display: none !important; }
 }
+
+/* Cardápio: refeições */
+.meal-picker { margin-top: 0; }
+
+.meal-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin: 14px 0 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--accent);
+}
+
+.day h2 + .meal-label { margin-top: 10px; }
+.meal-label + .slot { padding-top: 10px; }

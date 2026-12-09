@@ -33,7 +33,12 @@
         <main>
             <h1 class="page-title">Cardápio da semana</h1>
 
-            <div class="toolbar">
+            <div class="filter-group meal-picker">
+                <span class="filter-label" id="lbl-meals">Refeições</span>
+                <div class="chips" role="group" aria-labelledby="lbl-meals" id="meal-chips"></div>
+            </div>
+
+            <div class="toolbar mt-3">
                 <div>
                     <label for="tag-pref">Preferir receitas</label>
                     <select id="tag-pref">
@@ -52,8 +57,10 @@
             </div>
 
             <p class="hint">
-                Troque um item com "Trocar" ou mantenha-o com "Fixar". Itens fixados permanecem quando você gera uma
-                nova semana, e nenhuma receita se repete. A preferência vale a partir da próxima geração ou troca.
+                Escolha as refeições do dia. O almoço tem prato principal, guarnição e salada; o jantar é um prato
+                principal leve. Troque um item com "Trocar" ou mantenha-o com "Fixar". Itens fixados permanecem quando
+                você gera uma nova semana, e nenhuma receita se repete. A preferência vale a partir da próxima geração
+                ou troca.
             </p>
 
             <div id="loading" class="py-5 text-secondary">Montando o cardápio...</div>
@@ -72,15 +79,34 @@
         const { esc, photoHTML } = App;
         const STORAGE_KEY = 'menu-semanal-v1';
         const PREF_KEY = 'menu-semanal-tag';
+        const MEALS_KEY = 'menu-semanal-refeicoes';
         const DAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
-        const SLOTS = [
-            { key: 'main', cat: 'Prato Principal', label: 'Prato principal' },
-            { key: 'side', cat: 'Guarnição', label: 'Guarnição' },
-            { key: 'salad', cat: 'Salada', label: 'Salada' }
+
+        const hasCat = cat => r => (r.categorias || []).includes(cat);
+        const hasTag = (...tags) => r => tags.some(t => (r.tags || []).includes(t));
+
+        // Refeições na ordem do dia. Cada vaga diz de onde sai a receita;
+        // "prefer" restringe às receitas com essas tags quando houver alguma.
+        const MEALS = [
+            { key: 'cafe', label: 'Café da manhã', slots: [
+                { key: 'cafe', label: 'Café da manhã', filter: hasTag('Café da manhã') }] },
+            { key: 'almoco', label: 'Almoço', slots: [
+                { key: 'main', label: 'Prato principal', filter: hasCat('Prato Principal') },
+                { key: 'side', label: 'Guarnição', filter: hasCat('Guarnição') },
+                { key: 'salad', label: 'Salada', filter: hasCat('Salada') }] },
+            { key: 'lanche', label: 'Lanche', slots: [
+                { key: 'lanche', label: 'Lanche', filter: hasCat('Lanches') }] },
+            { key: 'jantar', label: 'Jantar', slots: [
+                { key: 'jantar', label: 'Prato principal leve', filter: hasCat('Prato Principal'), prefer: hasTag('Leve', 'Textura macia') }] }
         ];
+        const ALL_SLOTS = MEALS.flatMap(m => m.slots);
 
         let recipes = [];
-        let menu = []; // [{main:{nome,locked}, side:{...}, salad:{...}}] x 7
+        let menu = [];          // [{main:{nome,locked}, side:{...}, ...}] x 7
+        let meals = ['almoco']; // refeições ligadas
+
+        const activeMeals = () => MEALS.filter(m => meals.includes(m.key));
+        const activeSlots = () => activeMeals().flatMap(m => m.slots);
 
         function save() {
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(menu)); } catch (e) { /* storage indisponível */ }
@@ -94,16 +120,32 @@
             return null;
         }
 
+        function loadMeals() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(MEALS_KEY));
+                if (Array.isArray(saved)) return saved.filter(k => MEALS.some(m => m.key === k));
+            } catch (e) { /* ignora */ }
+            return ['almoco'];
+        }
+
+        function saveMeals() {
+            try { localStorage.setItem(MEALS_KEY, JSON.stringify(meals)); } catch (e) { /* ignora */ }
+        }
+
         const findRecipe = nome => recipes.find(r => r.nome === nome);
 
         function usedNames() {
-            return new Set(menu.flatMap(day => SLOTS.map(s => day[s.key]?.nome)).filter(Boolean));
+            return new Set(menu.flatMap(day => ALL_SLOTS.map(s => day[s.key]?.nome)).filter(Boolean));
         }
 
-        // Sorteia uma receita da categoria evitando as já usadas na semana.
-        function pick(cat, used, current) {
-            let pool = recipes.filter(r => r.categorias.includes(cat));
-            // Preferência por tag: usa só as receitas com a tag; se não houver nenhuma na categoria, ignora a preferência.
+        // Sorteia uma receita para a vaga evitando as já usadas na semana.
+        function pick(slot, used, current) {
+            let pool = recipes.filter(slot.filter);
+            if (slot.prefer) {
+                const preferred = pool.filter(slot.prefer);
+                if (preferred.length) pool = preferred;
+            }
+            // Preferência por tag: usa só as receitas com a tag; se não houver nenhuma na vaga, ignora a preferência.
             const pref = document.getElementById('tag-pref').value;
             if (pref) {
                 const month = new Date().getMonth();
@@ -118,33 +160,51 @@
             return candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : null;
         }
 
+        // Preenche as vagas vazias das refeições ligadas, sem mexer nas que já têm receita.
+        function fillEmpty() {
+            const used = usedNames();
+            // Ordem aleatória dos dias evita que os primeiros dias fiquem sempre com as melhores opções.
+            App.shuffle([...menu.keys()]).forEach(d => {
+                activeSlots().forEach(s => {
+                    if (menu[d][s.key]) return;
+                    const r = pick(s, used);
+                    if (r) { menu[d][s.key] = { nome: r.nome, locked: false }; used.add(r.nome); }
+                });
+            });
+        }
+
         function regenerateAll() {
-            // Mantém apenas itens fixados e válidos; o resto é sorteado de novo.
+            // Mantém apenas itens fixados e válidos das refeições ligadas; o resto é sorteado de novo.
             menu = DAYS.map((_, d) => {
                 const day = {};
-                SLOTS.forEach(s => {
+                activeSlots().forEach(s => {
                     const cur = menu[d]?.[s.key];
                     if (cur?.locked && findRecipe(cur.nome)) day[s.key] = cur;
                 });
                 return day;
             });
-            const used = usedNames();
-            // Ordem aleatória dos dias evita que os primeiros dias fiquem sempre com as melhores opções.
-            App.shuffle([...menu.keys()]).forEach(d => {
-                SLOTS.forEach(s => {
-                    if (menu[d][s.key]) return;
-                    const r = pick(s.cat, used);
-                    if (r) { menu[d][s.key] = { nome: r.nome, locked: false }; used.add(r.nome); }
-                });
-            });
+            fillEmpty();
             save();
             render();
         }
 
+        function toggleMeal(key) {
+            const on = !meals.includes(key);
+            if (!on && meals.length === 1) return; // pelo menos uma refeição
+            meals = MEALS.map(m => m.key).filter(k => k === key ? on : meals.includes(k));
+            const meal = MEALS.find(m => m.key === key);
+            if (on) fillEmpty();
+            else menu.forEach(day => meal.slots.forEach(s => delete day[s.key]));
+            saveMeals();
+            save();
+            renderMealChips();
+            render();
+        }
+
         function swap(d, key) {
-            const slot = SLOTS.find(s => s.key === key);
+            const slot = ALL_SLOTS.find(s => s.key === key);
             const cur = menu[d][key];
-            const r = pick(slot.cat, usedNames(), cur?.nome);
+            const r = pick(slot, usedNames(), cur?.nome);
             if (!r) return;
             menu[d][key] = { nome: r.nome, locked: false };
             save();
@@ -160,17 +220,31 @@
         }
 
         function unlockAll() {
-            menu.forEach(day => SLOTS.forEach(s => { if (day[s.key]) day[s.key].locked = false; }));
+            menu.forEach(day => ALL_SLOTS.forEach(s => { if (day[s.key]) day[s.key].locked = false; }));
             save();
             render();
         }
 
+        function renderMealChips() {
+            const box = document.getElementById('meal-chips');
+            box.innerHTML = MEALS.map(m => {
+                const on = meals.includes(m.key);
+                const only = on && meals.length === 1;
+                return `<button type="button" class="chip" data-meal="${m.key}" aria-pressed="${on}"
+                            ${only ? 'title="Deixe pelo menos uma refeição"' : ''}>${esc(m.label)}</button>`;
+            }).join('');
+            box.querySelectorAll('[data-meal]').forEach(btn => btn.addEventListener('click', () => toggleMeal(btn.dataset.meal)));
+        }
+
         function render() {
             const grid = document.getElementById('menu-grid');
+            const several = activeMeals().length > 1;
             grid.innerHTML = DAYS.map((dayName, d) => `
                 <section class="day" aria-label="${dayName}">
                     <h2>${dayName}</h2>
-                    ${SLOTS.map(s => slotHTML(d, s)).join('')}
+                    ${activeMeals().map(m => `
+                        ${several ? `<h3 class="meal-label">${esc(m.label)}</h3>` : ''}
+                        ${m.slots.map(s => slotHTML(d, s, m)).join('')}`).join('')}
                 </section>`).join('');
 
             grid.querySelectorAll('[data-act]').forEach(btn => {
@@ -183,16 +257,18 @@
             });
         }
 
-        function slotHTML(d, s) {
+        function slotHTML(d, s, meal) {
+            // Em refeições de uma vaga só, o título da refeição já diz o que é (exceto o jantar, que avisa que é leve).
+            const label = meal.slots.length > 1 || s.label !== meal.label ? s.label : '';
             const item = menu[d][s.key];
             const r = item && findRecipe(item.nome);
-            if (!r) return `<div class="slot"><span class="slot-cat">${s.label}</span><span class="text-secondary">Sem receita nesta categoria</span></div>`;
+            if (!r) return `<div class="slot"><span class="slot-cat">${s.label}</span><span class="text-secondary">Sem receita para esta refeição</span></div>`;
             const locked = item.locked;
             return `
                 <div class="slot">
                     ${photoHTML(r)}
                     <div>
-                        <div class="slot-cat">${s.label}</div>
+                        ${label ? `<div class="slot-cat">${label}</div>` : ''}
                         <button type="button" class="slot-name" data-act="open" data-day="${d}" data-slot="${s.key}">${esc(r.nome)}</button>
                     </div>
                     <div class="slot-actions">
@@ -213,15 +289,18 @@
                 prefEl.addEventListener('change', () => {
                     try { localStorage.setItem(PREF_KEY, prefEl.value); } catch (e) { /* ignora */ }
                 });
+                meals = loadMeals();
+                renderMealChips();
                 const saved = load();
-                if (saved) { menu = saved; } else { menu = DAYS.map(() => ({})); regenerateAll(); }
-                // Receitas removidas do JSON são sorteadas de novo
-                if (menu.some(day => SLOTS.some(s => !day[s.key] || !findRecipe(day[s.key].nome)))) {
-                    menu.forEach(day => SLOTS.forEach(s => { if (day[s.key] && !findRecipe(day[s.key].nome)) delete day[s.key]; }));
-                    regenerateAll();
-                } else {
-                    render();
-                }
+                menu = saved || DAYS.map(() => ({}));
+                // Tira receitas removidas do JSON e vagas de refeições desligadas; preenche o que faltar.
+                const active = new Set(activeSlots().map(s => s.key));
+                menu.forEach(day => Object.keys(day).forEach(k => {
+                    if (!active.has(k) || !findRecipe(day[k]?.nome)) delete day[k];
+                }));
+                fillEmpty();
+                save();
+                render();
                 document.getElementById('loading').classList.add('d-none');
                 document.getElementById('menu-grid').classList.remove('d-none');
                 document.getElementById('actions').classList.remove('d-none');

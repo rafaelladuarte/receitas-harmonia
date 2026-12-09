@@ -95,7 +95,6 @@
         const { esc } = App;
         const MENU_KEY = 'menu-semanal-v1';
         const LIST_KEY = 'lista-compras-v1';
-        const SLOT_KEYS = ['main', 'side', 'salad'];
 
         const GROUPS = ['Hortifrúti', 'Carnes, aves e peixes', 'Ovos e laticínios', 'Mercearia', 'Temperos', 'Outros itens'];
 
@@ -241,7 +240,8 @@
 
         function menuRecipes(menu) {
             // Uma receita repetida na semana entra uma vez por dia em que aparece.
-            return menu.flatMap(day => SLOT_KEYS.map(k => day?.[k]?.nome)).map(findRecipe).filter(Boolean);
+            // Lê todas as vagas salvas (almoço, café, lanche, jantar); o gerador só guarda as das refeições ligadas.
+            return menu.flatMap(day => Object.values(day || {}).map(item => item?.nome)).map(findRecipe).filter(Boolean);
         }
 
         function customRecipes() {
