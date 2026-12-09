@@ -854,3 +854,39 @@ button { font: inherit; color: inherit; }
     .mode-switch button { flex: 1; padding: 0 10px; }
 }
 #days-row.d-none + .meal-picker { margin-top: 0; }
+
+/* Cardápio: escolher receita para a vaga */
+.pick-where { margin: 0 0 2px; font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-soft); }
+#pickModal .modal-title { font-size: 1.7rem; }
+.pick-list { list-style: none; margin: 0; padding: 0; }
+.pick-list li + li { border-top: 1px dashed var(--line); }
+
+.pick-row {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 60px;
+    padding: 6px 8px;
+    margin-inline: -8px;
+    box-sizing: content-box;
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
+    text-align: left;
+    cursor: pointer;
+}
+.pick-row:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.pick-row .photo { width: 48px; height: 48px; border-radius: 4px; }
+.pick-row.is-current { cursor: default; }
+.pick-text { display: flex; flex-direction: column; min-width: 0; }
+.pick-name { font-weight: 500; line-height: 1.3; }
+.pick-meta { font-size: 0.78rem; color: var(--ink-soft); }
+.pick-badge { font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent); border: 1px solid var(--accent); border-radius: 2px; padding: 0 4px; margin-left: 4px; vertical-align: 2px; }
+
+@media (max-width: 640px) {
+    .slot { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 10px; }
+    .slot .photo { width: 44px; height: 44px; }
+    .slot-actions .icon-btn { min-width: 34px; }
+}
