@@ -3849,5 +3849,117 @@
             "Textura macia"
         ],
         "image": "creme-de-ricota-com-banana.webp"
+    },
+    {
+        "nome": "Creme de Lentilha com Ricota",
+        "verificado": false,
+        "porção": 1,
+        "proteina": "20–25 g",
+        "ingredientes": {
+            "Lentilha": "60g (crua)",
+            "Ricota": "60g",
+            "Cebola": "1/4 unidade",
+            "Alho": "1 dente",
+            "Azeite": "1 colher de chá",
+            "Água": "o suficiente",
+            "Sal": "a gosto"
+        },
+        "receita": [
+            "Deixe a lentilha de molho por algumas horas e descarte a água.",
+            "Refogue a cebola e o alho no azeite, junte a lentilha e cubra com água.",
+            "Cozinhe até a lentilha desmanchar (cerca de 30 minutos na panela comum).",
+            "Bata no liquidificador com a ricota e passe na peneira para retirar as cascas.",
+            "Acerte o sal e sirva em textura de creme liso."
+        ],
+        "categorias": [
+            "Prato Principal"
+        ],
+        "tags": [
+            "Rico em proteína",
+            "Rico em fibras",
+            "Textura macia"
+        ],
+        "image": "creme-de-lentilha-com-ricota.webp"
+    },
+    {
+        "nome": "Purê de Mandioquinha",
+        "verificado": false,
+        "porção": 1,
+        "proteina": "3–5 g",
+        "ingredientes": {
+            "Mandioquinha": "200g",
+            "Leite": "50 ml",
+            "Manteiga": "1 colher de chá",
+            "Sal": "a gosto",
+            "Noz-moscada": "opcional"
+        },
+        "receita": [
+            "Descasque e cozinhe a mandioquinha em água com sal até ficar bem macia.",
+            "Escorra e amasse ainda quente (ou bata no processador).",
+            "Junte o leite e a manteiga e mexa em fogo baixo até ficar cremoso e liso."
+        ],
+        "categorias": [
+            "Guarnição"
+        ],
+        "tags": [
+            "Textura macia"
+        ],
+        "image": "pure-de-mandioquinha.jpg"
+    },
+    {
+        "nome": "Vitamina de Mamão com Whey",
+        "verificado": false,
+        "porção": 1,
+        "proteina": "25–30 g",
+        "ingredientes": {
+            "Mamão Papaia": "1/2 unidade",
+            "Leite": "200 ml",
+            "Iogurte Natural": "2 colheres",
+            "Whey Protein de Baunilha": "1 dose"
+        },
+        "receita": [
+            "Retire as sementes do mamão.",
+            "Bata tudo no liquidificador até ficar bem liso.",
+            "Sirva gelado, sem pedaços."
+        ],
+        "categorias": [
+            "Lanches"
+        ],
+        "tags": [
+            "Rico em proteína",
+            "Café da manhã",
+            "Textura macia"
+        ],
+        "image": "vitamina-de-mamao-com-whey.webp"
+    },
+    {
+        "nome": "Creme de Abóbora com Peixe",
+        "verificado": false,
+        "porção": 1,
+        "proteina": "25–30 g",
+        "ingredientes": {
+            "Filé de Peixe Branco (tilápia ou pescada)": "130g",
+            "Abóbora Cabotiá": "200g",
+            "Cebola": "1/4 unidade",
+            "Alho": "1 dente",
+            "Azeite": "1 colher de chá",
+            "Suco de Limão": "1 colher",
+            "Sal": "a gosto"
+        },
+        "receita": [
+            "Tempere o peixe com limão e sal.",
+            "Cozinhe a abóbora em água até ficar bem macia.",
+            "Cozinhe o peixe no vapor ou em pouca água até desmanchar e confira se não há espinhas.",
+            "Refogue a cebola e o alho no azeite e bata com a abóbora, o peixe e um pouco da água do cozimento.",
+            "Processe até virar um creme homogêneo."
+        ],
+        "categorias": [
+            "Prato Principal"
+        ],
+        "tags": [
+            "Rico em proteína",
+            "Textura macia"
+        ],
+        "image": "creme-de-abobora-com-peixe.jpg"
     }
 ]
