@@ -694,7 +694,6 @@ button { font: inherit; color: inherit; }
     .shop-groups { grid-template-columns: minmax(0, 1fr); }
     .site-nav { gap: 6px 12px; flex-wrap: wrap; }
     .site-nav a { font-size: 0.75rem; }
-    .nav-long { display: none; }
 }
 
 @media print {
@@ -777,3 +776,42 @@ button { font: inherit; color: inherit; }
 .chip-sep { width: 1px; align-self: stretch; background: var(--line); margin: 2px 4px; }
 .week-grid.single { grid-template-columns: minmax(0, 460px); }
 .meal-picker + .meal-picker { margin-top: 14px; }
+
+/* Cardápio: painel de ajustes, ações e botões de ícone */
+.menu-settings > summary { justify-content: flex-start; gap: 10px; }
+.settings-summary { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-soft); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.menu-settings[open] .settings-summary { display: none; }
+.menu-settings .toolbar { margin-top: 14px; margin-bottom: 0; }
+
+.menu-actions { margin: 20px 0 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.menu-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.slot { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; }
+.slot .slot-actions { grid-column: 3; grid-row: 1 / span 2; margin-top: 0; gap: 2px; }
+
+.slot-actions .icon-btn {
+    min-width: 40px;
+    min-height: 44px;
+    padding: 0;
+    border-color: transparent;
+    color: var(--ink-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.slot-actions .icon-btn:hover { color: var(--accent); border-color: var(--line); }
+.slot-actions .icon-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.slot-actions .icon-btn[aria-pressed="false"] svg path { fill-opacity: 0.35; }
+.slot-actions .icon-btn[aria-pressed="false"]:hover svg path { fill-opacity: 1; }
+
+@media (max-width: 640px) {
+    .menu-settings > summary { margin-top: 0; white-space: nowrap; }
+    .menu-actions { flex-direction: column; align-items: stretch; }
+    .menu-buttons > * { flex: 1; white-space: nowrap; font-size: 1rem; padding-inline: 10px; }
+}
+
+/* Receita aberta: adicionar à lista de compras */
+.modal-shop { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); }
+.modal-shop .btn-line { width: 100%; }
+.modal-shop-status { margin: 8px 0 0; font-size: 0.88rem; color: var(--ink-soft); min-height: 1.3em; }
+.modal-shop-status a { color: var(--accent); }

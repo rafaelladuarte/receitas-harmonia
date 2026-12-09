@@ -50,7 +50,47 @@ const App = (() => {
         return recipe.proteina ? `${esc(recipe.proteina)} de proteína` : '';
     }
 
-    function recipeModalHTML(recipe) {
+    // === Lista de compras montada (mesmo formato salvo por compras.html) ===
+    const SHOP_KEY = 'lista-compras-v1';
+
+    function readShop() {
+        let s = null;
+        try { s = JSON.parse(localStorage.getItem(SHOP_KEY)); } catch (e) { /* ignora */ }
+        if (!s || typeof s !== 'object') s = {};
+        if (Array.isArray(s.checked)) { // formato antigo: só a lista do cardápio
+            s = { checked: { menu: s.checked, custom: [] }, sig: { menu: s.sig || '', custom: '' }, extras: s.extras || [] };
+        }
+        return {
+            source: s.source || 'menu',
+            recipes: Array.isArray(s.recipes) ? s.recipes : [],
+            checked: s.checked || { menu: [], custom: [] },
+            sig: s.sig || { menu: '', custom: '' },
+            extras: Array.isArray(s.extras) ? s.extras : []
+        };
+    }
+
+    const timesInShop = nome => readShop().recipes.find(r => r.nome === nome)?.vezes || 0;
+
+    // Soma uma vez a receita na lista montada e deixa a página de compras abrindo nela.
+    function addToShop(nome) {
+        const s = readShop();
+        const cur = s.recipes.find(r => r.nome === nome);
+        if (cur) cur.vezes += 1; else s.recipes.push({ nome, vezes: 1 });
+        s.source = 'custom';
+        try { localStorage.setItem(SHOP_KEY, JSON.stringify(s)); } catch (e) { return 0; }
+        return cur ? cur.vezes : 1;
+    }
+
+    function shopBlockHTML(recipe) {
+        const n = timesInShop(recipe.nome);
+        return `
+            <div class="modal-shop">
+                <button type="button" class="btn-line" data-shop-add>${n ? 'Adicionar mais uma vez' : 'Adicionar à lista de compras'}</button>
+                <p class="modal-shop-status" aria-live="polite">${n ? `Na lista de compras ${n}&times;. <a href="compras.html">Ver lista</a>` : ''}</p>
+            </div>`;
+    }
+
+    function recipeModalHTML(recipe, { shop = true } = {}) {
         const ingredients = Object.entries(recipe.ingredientes || {}).map(([k, v]) =>
             `<li><span>${esc(k)}</span><span>${esc(v)}</span></li>`).join('');
 
@@ -77,6 +117,7 @@ const App = (() => {
                                     <p class="recipe-meta mt-3 mb-0">${[portions(recipe), protein(recipe)].filter(Boolean).join(' · ')}</p>
                                     <ul class="tag-list">${labels}</ul>
                                     ${seasonNote(recipe)}
+                                    ${shop ? shopBlockHTML(recipe) : ''}
                                 </div>
                                 <div class="col-md-7">
                                     <h3 class="section-label">Ingredientes</h3>
@@ -93,14 +134,21 @@ const App = (() => {
             </div>`;
     }
 
-    function showRecipeModal(recipe) {
+    function showRecipeModal(recipe, options = {}) {
         const old = document.getElementById('recipeModal');
         if (old) {
             bootstrap.Modal.getInstance(old)?.dispose();
             old.remove();
         }
-        document.body.insertAdjacentHTML('beforeend', recipeModalHTML(recipe));
+        document.body.insertAdjacentHTML('beforeend', recipeModalHTML(recipe, options));
         const el = document.getElementById('recipeModal');
+        el.querySelector('[data-shop-add]')?.addEventListener('click', e => {
+            const n = addToShop(recipe.nome);
+            const status = el.querySelector('.modal-shop-status');
+            if (!n) { status.textContent = 'Não foi possível salvar no navegador.'; return; }
+            e.currentTarget.textContent = 'Adicionar mais uma vez';
+            status.innerHTML = `Na lista de compras ${n}&times;. <a href="compras.html">Ver lista</a>`;
+        });
         el.addEventListener('hidden.bs.modal', () => { bootstrap.Modal.getInstance(el)?.dispose(); el.remove(); });
         new bootstrap.Modal(el).show();
     }

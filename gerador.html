@@ -22,7 +22,7 @@
             <a class="brand" href="index.html">Receitas em Harmonia</a>
             <nav class="site-nav" aria-label="Principal">
                 <a href="index.html">Receitas</a>
-                <a href="gerador.html" aria-current="page">Cardápio<span class="nav-long"> da semana</span></a>
+                <a href="gerador.html" aria-current="page">Cardápio</a>
                 <a href="compras.html">Compras</a>
                 <a href="estacoes.html">Estações</a>
             </nav>
@@ -31,7 +31,10 @@
 
     <div class="wrap">
         <main>
-            <h1 class="page-title">Cardápio da semana</h1>
+            <h1 class="page-title" id="page-title">Cardápio da semana</h1>
+
+            <details class="filters menu-settings" id="menu-settings" open>
+                <summary>Ajustar cardápio<span class="settings-summary" id="settings-summary"></span></summary>
 
             <div class="filter-group meal-picker">
                 <span class="filter-label" id="lbl-days">Dias</span>
@@ -58,16 +61,18 @@
                         <option value="__estacao">Da estação</option>
                     </select>
                 </div>
-                <button class="btn-solid" type="button" id="regen-btn" onclick="regenerateAll()">Gerar nova semana</button>
+            </div>
+            </details>
+
+            <div class="toolbar menu-actions">
+                <p class="hint m-0">Fixe o que quer manter e troque o resto. Nenhuma receita se repete.</p>
+                <div class="menu-buttons">
+                    <a class="btn-line" href="compras.html">Lista de compras</a>
+                    <button class="btn-solid" type="button" id="regen-btn" onclick="regenerateAll()">Gerar nova semana</button>
+                </div>
             </div>
 
-            <p class="hint">
-                Escolha os dias da semana, ou "Refeição única" para montar só uma vez as refeições escolhidas, sem dia
-                da semana. O almoço tem prato principal, guarnição e salada; o jantar é um prato
-                principal leve. Troque um item com "Trocar" ou mantenha-o com "Fixar". Itens fixados permanecem quando
-                você gera um novo cardápio, e nenhuma receita se repete. A preferência vale a partir da próxima geração
-                ou troca.
-            </p>
+            <div class="visually-hidden" id="menu-status" aria-live="polite"></div>
 
             <div id="loading" class="py-5 text-secondary">Montando o cardápio...</div>
 
@@ -75,7 +80,6 @@
 
             <div class="mt-4 d-none" id="actions">
                 <button class="btn-text" type="button" onclick="unlockAll()">Soltar todos os itens fixados</button>
-                <a class="btn-line ms-3" href="compras.html">Ver lista de compras</a>
             </div>
         </main>
     </div>
@@ -91,6 +95,9 @@
         const SINGLE_KEY = 'menu-semanal-unica';
         const DAYS_KEY = 'menu-semanal-dias';
         const SINGLE = DAYS.length; // índice da refeição única em menu[]
+
+        const ICON_PIN = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2h-4.2v6.5L12 22l-.8-1.5V14H7v-2l3-3-1-6Z" fill="currentColor"/></svg>';
+        const ICON_SWAP = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>';
 
         const hasCat = cat => r => (r.categorias || []).includes(cat);
         const hasTag = (...tags) => r => tags.some(t => (r.tags || []).includes(t));
@@ -227,6 +234,7 @@
             fillEmpty();
             save();
             render();
+            announce(view.single ? 'Nova refeição gerada' : 'Nova semana gerada');
         }
 
         function toggleMeal(key) {
@@ -280,6 +288,21 @@
             box.querySelectorAll('[data-day-chip]').forEach(btn => btn.addEventListener('click', () => toggleDay(+btn.dataset.dayChip)));
             document.getElementById('single-chip').addEventListener('click', toggleSingle);
             document.getElementById('regen-btn').textContent = view.single ? 'Gerar nova refeição' : 'Gerar nova semana';
+            const title = view.single ? 'Refeição única' : 'Cardápio da semana';
+            document.getElementById('page-title').textContent = title;
+            document.title = title + ' - Receitas em Harmonia';
+            renderSummary();
+        }
+
+        // Resumo mostrado no botão "Ajustar cardápio" quando o painel está fechado (celular).
+        function renderSummary() {
+            const days = view.single ? 'Refeição única' : (view.days.length === 7 ? 'Todos os dias' : `${view.days.length} ${view.days.length === 1 ? 'dia' : 'dias'}`);
+            const mealsTxt = activeMeals().map(m => m.label).join(', ');
+            document.getElementById('settings-summary').textContent = `${days}; ${mealsTxt}`;
+        }
+
+        function announce(text) {
+            document.getElementById('menu-status').textContent = text;
         }
 
         function swap(d, key) {
@@ -290,6 +313,9 @@
             menu[d][key] = { nome: r.nome, locked: false };
             save();
             render();
+            announce(`${columnLabel(d)}: ${r.nome}`);
+            // devolve o foco ao botão Trocar da mesma vaga, que foi recriado
+            document.querySelector(`[data-act="swap"][data-day="${d}"][data-slot="${key}"]`)?.focus();
         }
 
         function toggleLock(d, key) {
@@ -298,6 +324,8 @@
             cur.locked = !cur.locked;
             save();
             render();
+            announce(`${cur.nome} ${cur.locked ? 'fixado' : 'solto'}`);
+            document.querySelector(`[data-act="lock"][data-day="${d}"][data-slot="${key}"]`)?.focus();
         }
 
         function unlockAll() {
@@ -315,6 +343,7 @@
                             ${only ? 'title="Deixe pelo menos uma refeição"' : ''}>${esc(m.label)}</button>`;
             }).join('');
             box.querySelectorAll('[data-meal]').forEach(btn => btn.addEventListener('click', () => toggleMeal(btn.dataset.meal)));
+            if (document.getElementById('settings-summary')) renderSummary();
         }
 
         function render() {
@@ -354,13 +383,19 @@
                         <button type="button" class="slot-name" data-act="open" data-day="${d}" data-slot="${s.key}">${esc(r.nome)}</button>
                     </div>
                     <div class="slot-actions">
-                        <button type="button" data-act="lock" data-day="${d}" data-slot="${s.key}" aria-pressed="${locked}"
-                                aria-label="${locked ? 'Soltar' : 'Fixar'} ${esc(r.nome)}">${locked ? 'Fixado' : 'Fixar'}</button>
-                        <button type="button" data-act="swap" data-day="${d}" data-slot="${s.key}"
-                                aria-label="Trocar ${esc(r.nome)}">Trocar</button>
+                        <button type="button" class="icon-btn" data-act="lock" data-day="${d}" data-slot="${s.key}" aria-pressed="${locked}"
+                                aria-label="${locked ? 'Soltar' : 'Fixar'} ${esc(r.nome)}" title="${locked ? 'Fixado: fica na próxima geração' : 'Fixar'}">${ICON_PIN}</button>
+                        <button type="button" class="icon-btn" data-act="swap" data-day="${d}" data-slot="${s.key}"
+                                aria-label="Trocar ${esc(r.nome)}" title="Trocar">${ICON_SWAP}</button>
                     </div>
                 </div>`;
         }
+
+        const settingsEl = document.getElementById('menu-settings');
+        const mobileMQ = window.matchMedia('(max-width: 640px)');
+        const syncSettings = () => { settingsEl.open = !mobileMQ.matches; };
+        syncSettings();
+        mobileMQ.addEventListener('change', syncSettings);
 
         async function init() {
             try {

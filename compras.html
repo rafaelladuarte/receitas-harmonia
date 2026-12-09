@@ -22,7 +22,7 @@
             <a class="brand" href="index.html">Receitas em Harmonia</a>
             <nav class="site-nav" aria-label="Principal">
                 <a href="index.html">Receitas</a>
-                <a href="gerador.html">Cardápio<span class="nav-long"> da semana</span></a>
+                <a href="gerador.html">Cardápio</a>
                 <a href="compras.html" aria-current="page">Compras</a>
                 <a href="estacoes.html">Estações</a>
             </nav>
@@ -478,7 +478,7 @@
                 if (!btn) return;
                 const d = btn.dataset;
                 if (d.open !== undefined) {
-                    App.showRecipeModal(findRecipe(state.recipes[+d.open].nome));
+                    App.showRecipeModal(findRecipe(state.recipes[+d.open].nome), { shop: false });
                     return;
                 }
                 if (d.step !== undefined) {
